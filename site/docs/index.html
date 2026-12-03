@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumina: live wallpapers on every display</title>
+<meta name="description" content="Lumina plays a video, GIF, image or slideshow on each of your screens and pauses the ones you can't see. Free for Mac and Windows.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2b2e33">
+<link rel="icon" href="assets/icon.png">
+<link rel="preload" href="fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="plate">
+  <a class="brand" href="#top" aria-label="Lumina, top of page">
+    <img src="assets/icon.png" width="32" height="32" alt="">
+    <span>Lumina</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#screens">Screens</a>
+    <a href="#apply">Apply</a>
+    <a href="#pauses">Pauses</a>
+    <a href="#studio">Studio</a>
+    <a href="#get">Get it</a>
+    <a href="https://github.com/Lyfae/Lumina">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" id="top" aria-labelledby="headline">
+  <div class="board">
+    <h1 class="headline" id="headline"
+        data-wide="LIVE WALLPAPERS|ON EVERY DISPLAY"
+        data-narrow="LIVE|WALLPAPERS|ON EVERY|DISPLAY">Live wallpapers on every display</h1>
+
+    <div class="pitch">
+      <p>Lumina plays a video, GIF, image or slideshow on each of your screens, and stops drawing the ones you can&rsquo;t see. Free for Mac and Windows.</p>
+      <div class="actions">
+        <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/latest">Download for Mac</a>
+        <a class="key" href="#windows">Build for Windows</a>
+      </div>
+    </div>
+
+    <div class="departures" role="table" aria-label="What is showing on each display">
+      <div class="dep-head" role="row">
+        <span role="columnheader">Screen</span>
+        <span role="columnheader" class="col-no">Display</span>
+        <span role="columnheader">Now showing</span>
+        <span role="columnheader" class="col-kind">Kind</span>
+        <span role="columnheader">Status</span>
+        <span role="columnheader" class="vh">Try it</span>
+      </div>
+      <div class="dep" role="row" data-work="dusk" data-state="on">
+        <div role="cell" class="dep-screen"><div class="tile"><canvas></canvas><div class="cover" aria-hidden="true"><i></i></div></div></div>
+        <div role="cell" class="col-no" data-flap="2">01</div>
+        <div role="cell" class="dep-title" data-flap="15">Dusk over water</div>
+        <div role="cell" class="col-kind" data-flap="9">Video</div>
+        <div role="cell" class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i></div>
+        <div role="cell" class="dep-key"><button type="button" class="key small" data-cover>Open a window</button></div>
+      </div>
+      <div class="dep" role="row" data-work="tide" data-state="on">
+        <div role="cell" class="dep-screen"><div class="tile"><canvas></canvas><div class="cover" aria-hidden="true"><i></i></div></div></div>
+        <div role="cell" class="col-no" data-flap="2">02</div>
+        <div role="cell" class="dep-title" data-flap="15">Tide pool</div>
+        <div role="cell" class="col-kind" data-flap="9">Video</div>
+        <div role="cell" class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i></div>
+        <div role="cell" class="dep-key"><button type="button" class="key small" data-cover>Open a window</button></div>
+      </div>
+      <div class="dep" role="row" data-work="slides" data-state="on">
+        <div role="cell" class="dep-screen"><div class="tile"><canvas></canvas><div class="cover" aria-hidden="true"><i></i></div></div></div>
+        <div role="cell" class="col-no" data-flap="2">03</div>
+        <div role="cell" class="dep-title" data-flap="15">Three stills</div>
+        <div role="cell" class="col-kind" data-flap="9">Slideshow</div>
+        <div role="cell" class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i></div>
+        <div role="cell" class="dep-key"><button type="button" class="key small" data-cover>Open a window</button></div>
+      </div>
+    </div>
+    <p class="board-note">Open a window over a screen and its wallpaper stops until you can see it again. <span>Demo wallpapers, drawn in code for this page.</span></p>
+  </div>
+  <p class="vh" aria-live="polite" id="announce"></p>
+</section>
+
+<section class="band" id="screens" aria-labelledby="screens-h">
+  <div class="lede">
+    <h2 id="screens-h">Every screen gets its own.</h2>
+    <p>A wide monitor, a second screen, one turned on its side: each takes its own wallpaper, cropped to its shape, at its own speed and brightness.</p>
+  </div>
+  <div class="rail">
+    <figure class="hung wide" data-work="aurora" data-row="0">
+      <div class="monitor"><canvas></canvas></div>
+      <figcaption><button type="button" class="key small" data-change>Change display 1</button></figcaption>
+    </figure>
+    <figure class="hung" data-work="dunes" data-row="1">
+      <div class="monitor"><canvas></canvas></div>
+      <figcaption><button type="button" class="key small" data-change>Change display 2</button></figcaption>
+    </figure>
+    <figure class="hung tall" data-work="rain" data-row="2">
+      <div class="monitor"><canvas></canvas></div>
+      <figcaption><button type="button" class="key small" data-change>Change display 3</button></figcaption>
+    </figure>
+  </div>
+  <div class="board slim">
+    <div class="listing" role="table" aria-label="The three screens above">
+      <div class="list-head" role="row">
+        <span role="columnheader">Display</span>
+        <span role="columnheader" class="col-size">Size</span>
+        <span role="columnheader">Now showing</span>
+        <span role="columnheader" class="col-fit">Fitted</span>
+      </div>
+      <div class="list-row" role="row">
+        <div role="cell" data-flap="2">01</div>
+        <div role="cell" class="col-size" data-flap="9">3440x1440</div>
+        <div role="cell" data-flap="15" data-title>Northern lights</div>
+        <div role="cell" class="col-fit" data-flap="16">Fill, full speed</div>
+      </div>
+      <div class="list-row" role="row">
+        <div role="cell" data-flap="2">02</div>
+        <div role="cell" class="col-size" data-flap="9">2560x1440</div>
+        <div role="cell" data-flap="15" data-title>Dune field</div>
+        <div role="cell" class="col-fit" data-flap="16">Fill, half speed</div>
+      </div>
+      <div class="list-row" role="row">
+        <div role="cell" data-flap="2">03</div>
+        <div role="cell" class="col-size" data-flap="9">1080x1920</div>
+        <div role="cell" data-flap="15" data-title>Night rain</div>
+        <div role="cell" class="col-fit" data-flap="16">Cropped to fit</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band split" id="apply" aria-labelledby="apply-h">
+  <div class="lede">
+    <h2 id="apply-h">Nothing departs until you say.</h2>
+    <p>Pick something in Studio and it plays in the preview. Your desktop changes when you press Apply to Wallpaper, and not before.</p>
+    <div class="library" role="group" aria-label="Demo library: pick a wallpaper to preview"></div>
+    <div class="apply-row">
+      <button type="button" class="key primary" id="apply-key" disabled>Apply to Wallpaper</button>
+      <span class="hint" id="apply-hint">Pick one to stage it.</span>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="pair">
+      <figure class="hung preview">
+        <div class="monitor"><canvas id="preview-canvas"></canvas></div>
+        <figcaption>Studio preview</figcaption>
+      </figure>
+      <figure class="hung desktop">
+        <div class="monitor"><canvas id="desktop-canvas"></canvas></div>
+        <figcaption>Your desktop</figcaption>
+      </figure>
+    </div>
+    <div class="board slim">
+      <div class="listing two" role="table" aria-label="Preview and desktop">
+        <div class="list-row" role="row">
+          <div role="cell" data-flap="7">Preview</div>
+          <div role="cell" data-flap="15" id="preview-title">Dusk over water</div>
+          <div role="cell" data-flap="7" id="preview-status">In sync</div>
+        </div>
+        <div class="list-row" role="row">
+          <div role="cell" data-flap="7">Desktop</div>
+          <div role="cell" data-flap="15" id="desktop-title">Dusk over water</div>
+          <div role="cell" data-flap="7" id="desktop-status">On view</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="pauses" aria-labelledby="pauses-h">
+  <div class="lede">
+    <h2 id="pauses-h">Stopped when nobody is looking.</h2>
+    <p>A wallpaper you can&rsquo;t see shouldn&rsquo;t cost anything. Lumina pauses a display for these reasons and resumes on its own.</p>
+  </div>
+  <div class="board slim">
+    <table class="reasons">
+      <thead><tr><th scope="col">Reason</th><th scope="col">Mac</th><th scope="col">Windows</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" data-flap="22" data-plain-narrow>A window covers it</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
+        <tr><th scope="row" data-flap="22" data-plain-narrow>The screen is locked</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
+        <tr><th scope="row" data-flap="22" data-plain-narrow>The display is asleep</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
+        <tr><th scope="row" data-flap="22" data-plain-narrow>Battery is being saved</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
+        <tr><th scope="row" data-flap="22" data-plain-narrow>The machine runs hot</th><td data-flap="7">Pauses</td><td data-flap="7" data-tone="dim">Not yet</td></tr>
+        <tr><th scope="row" data-flap="22" data-plain-narrow>You press pause</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="foot-note">On Windows you choose what counts as covered: a fullscreen app only, or any maximized window. Windows has no public temperature reading, so there is no heat rule there.</p>
+</section>
+
+<section class="band split" id="studio" aria-labelledby="studio-h">
+  <div class="lede">
+    <h2 id="studio-h">Tuned in Studio.</h2>
+    <p>Lumina sits in the menu bar on Mac and the notification area on Windows. Studio opens when you want to change something, and closes when you are done.</p>
+  </div>
+  <dl class="services">
+    <div><dt>Fit</dt><dd>Fit, Fill or Stretch, and a crop locked to the display&rsquo;s shape.</dd></div>
+    <div><dt>Look</dt><dd>Brightness, opacity, saturation and hue, with a live preview.</dd></div>
+    <div><dt>Video</dt><dd>Speed, loop, play once or bounce, and volume, per display.</dd></div>
+    <div><dt>Slideshow</dt><dd>Your photos with a fade or a cut, and an optional slow zoom.</dd></div>
+    <div><dt>Music</dt><dd>Ambient tracks with a queue, shuffle and a small floating player.</dd></div>
+    <div><dt>Startup</dt><dd>Keep a wallpaper so it is back after a restart.</dd></div>
+  </dl>
+</section>
+
+<section class="band" id="get" aria-labelledby="get-h">
+  <div class="lede">
+    <h2 id="get-h">Two platforms.</h2>
+    <p>Free, under the MIT licence. No account, no store, no subscription. Your files stay on your machine.</p>
+  </div>
+  <div class="gates">
+    <article class="gate" id="mac">
+      <div class="board slim"><p class="gate-name" data-flap="7">Mac</p><p class="gate-state" data-flap="12">Download</p></div>
+      <p>A disk image from GitHub Releases. Needs macOS 15 Sequoia or later; Apple Silicon recommended.</p>
+      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/latest">Download for Mac</a>
+    </article>
+    <article class="gate" id="windows">
+      <div class="board slim"><p class="gate-name" data-flap="7">Windows</p><p class="gate-state" data-flap="12" data-tone="amber">From source</p></div>
+      <p>There is no installer yet. On Windows 11 with Rust 1.87 or later, build it yourself:</p>
+      <pre><code>git clone https://github.com/Lyfae/Lumina.git
+cd Lumina\windows
+cargo build --release</code></pre>
+      <a class="key" href="https://github.com/Lyfae/Lumina/tree/master/windows">Windows build notes</a>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer class="plate foot">
+  <span>Lumina is open source under the MIT licence.</span>
+  <span>Every wallpaper on this page is demo media drawn in code.</span>
+  <a href="https://github.com/Lyfae/Lumina">github.com/Lyfae/Lumina</a>
+</footer>
+</body>
+</html>
