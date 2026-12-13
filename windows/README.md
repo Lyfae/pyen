@@ -182,7 +182,9 @@ and resolution changes, lock, display-off, battery saver, sleep/resume, the tray
 and real drag-and-drop onto Studio. Resuming after the covering window is restored was
 not observed on the desktop. Desktop icons
 were hidden on the test machine, so "behind the icons" was verified by capturing the
-desktop layer, not by seeing icons on top. No installer has been built or run.
+desktop layer, not by seeing icons on top. The 0.6.0 installer
+was installed, played a 4K wallpaper and was uninstalled on this machine only. It is not
+code-signed.
 
 ## Design
 
