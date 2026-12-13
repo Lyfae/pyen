@@ -39,8 +39,8 @@ Free, local, no account, no store. Every display is configured independently, an
 
 ## Brand Commitments
 
-- Name: Lumina; the app surface is Lumina Studio.
-- The existing app icon stays.
+- Name: Murux, at murux.app, chosen by the owner in December 2026 to replace Lumina. The app itself is still named Lumina until it is renamed.
+- Icon: a Murux icon is drafted in `design/icon.svg` and awaits the owner's approval.
 - The nine accent colour choices stay: Gray, Ocean, Aurora, Blossom, Ember, Sunset, Gold, Forest, Teal.
 - The Windows build should read as the same product as the macOS app: same feature names and the same pick, preview, adjust, apply flow. Layout and visual style are open. (The owner chose both "Mac app parity" and "nothing is sacred"; recorded here as: vocabulary and flow are kept, structure and look are not.)
 

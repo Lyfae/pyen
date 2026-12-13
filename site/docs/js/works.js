@@ -275,7 +275,7 @@ function frame(now) {
     for (const p of players) {
       // A canvas that has never been painted gets its first frame even off screen.
       const playing = p.visible && !p.paused && !reduced.matches;
-      if (playing) p.time += dt;
+      if (playing) p.time += dt * p.rate;
       if (p.dirty || playing) p.paint();
     }
   }
@@ -298,7 +298,7 @@ reduced.addEventListener('change', schedule);
 
 const seen = new IntersectionObserver((entries) => {
   for (const entry of entries) {
-    const p = entry.target.luminaPlayer;
+    const p = entry.target.player;
     if (p) {
       p.visible = entry.isIntersecting;
       if (p.visible) p.dirty = true;
@@ -309,7 +309,7 @@ const seen = new IntersectionObserver((entries) => {
 
 const sized = new ResizeObserver((entries) => {
   for (const entry of entries) {
-    const p = entry.target.luminaPlayer;
+    const p = entry.target.player;
     if (p) p.resize();
   }
   schedule();
@@ -322,6 +322,7 @@ export function play(canvas, work, { maxPixels = 900_000, time = 20 } = {}) {
   const p = {
     work,
     time,
+    rate: 1,
     paused: false,
     visible: false,
     dirty: true,
@@ -361,7 +362,7 @@ export function play(canvas, work, { maxPixels = 900_000, time = 20 } = {}) {
       sized.unobserve(canvas);
     },
   };
-  canvas.luminaPlayer = p;
+  canvas.player = p;
   players.add(p);
   p.resize();
   seen.observe(canvas);

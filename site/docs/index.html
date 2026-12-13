@@ -3,11 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lumina: live wallpapers on every display</title>
-<meta name="description" content="Lumina plays a video, GIF, image or slideshow on each of your screens and pauses the ones you can't see. Free for Mac and Windows.">
+<title>Murux: live wallpapers on every display</title>
+<meta name="description" content="Murux plays a video, GIF, image or slideshow on each of your screens and pauses the ones you can't see. Free for Mac and Windows.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#2b2e33">
-<link rel="icon" href="assets/icon.png">
+<link rel="canonical" href="https://murux.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://murux.app/">
+<meta property="og:image" content="https://murux.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A departure board reading Live wallpapers on every display, with three screens listed below.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="Murux">
+<meta property="og:title" content="Murux: live wallpapers on every display">
+<meta property="og:description" content="A video, GIF, image or slideshow on each of your screens, paused when you can't see it. Free for Mac and Windows.">
+<link rel="icon" href="assets/icon-96.png">
 <link rel="preload" href="fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
@@ -17,9 +28,9 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="plate">
-  <a class="brand" href="#top" aria-label="Lumina, top of page">
-    <img src="assets/icon.png" width="32" height="32" alt="">
-    <span>Lumina</span>
+  <a class="brand" href="#top" aria-label="Murux, top of page">
+    <img src="assets/icon-96.png" width="36" height="36" alt="">
+    <span>Murux</span>
   </a>
   <nav aria-label="Sections">
     <a href="#screens">Screens</a>
@@ -39,17 +50,17 @@
         data-narrow="LIVE|WALLPAPERS|ON EVERY|DISPLAY">Live wallpapers on every display</h1>
 
     <div class="pitch">
-      <p>Lumina plays a video, GIF, image or slideshow on each of your screens, and stops drawing the ones you can&rsquo;t see. Free for Mac and Windows.</p>
+      <p>Murux plays a video, GIF, image or slideshow on each of your screens, and stops drawing the ones you can&rsquo;t see. Free for Mac and Windows.</p>
       <div class="actions">
-        <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/latest">Download for Mac</a>
-        <a class="key" href="#windows">Build for Windows</a>
+        <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.6.1/Lumina-0.6.1.dmg" data-get="mac">Download for Mac</a>
+        <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.6.1/Lumina_0.6.1_x64-setup.exe" data-get="windows">Download for Windows</a>
       </div>
     </div>
 
     <div class="departures" role="table" aria-label="What is showing on each display">
       <div class="dep-head" role="row">
         <span role="columnheader">Screen</span>
-        <span role="columnheader" class="col-no">Display</span>
+        <span role="columnheader" class="col-no" aria-label="Display number">No.</span>
         <span role="columnheader">Now showing</span>
         <span role="columnheader" class="col-kind">Kind</span>
         <span role="columnheader">Status</span>
@@ -175,7 +186,7 @@
 <section class="band" id="pauses" aria-labelledby="pauses-h">
   <div class="lede">
     <h2 id="pauses-h">Stopped when nobody is looking.</h2>
-    <p>A wallpaper you can&rsquo;t see shouldn&rsquo;t cost anything. Lumina pauses a display for these reasons and resumes on its own.</p>
+    <p>A wallpaper you can&rsquo;t see shouldn&rsquo;t cost anything. Murux pauses a display for these reasons and resumes on its own.</p>
   </div>
   <div class="board slim">
     <table class="reasons">
@@ -185,18 +196,32 @@
         <tr><th scope="row" data-flap="22" data-plain-narrow>The screen is locked</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
         <tr><th scope="row" data-flap="22" data-plain-narrow>The display is asleep</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
         <tr><th scope="row" data-flap="22" data-plain-narrow>Battery is being saved</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
-        <tr><th scope="row" data-flap="22" data-plain-narrow>The machine runs hot</th><td data-flap="7">Pauses</td><td data-flap="7" data-tone="dim">Not yet</td></tr>
         <tr><th scope="row" data-flap="22" data-plain-narrow>You press pause</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="foot-note">On Windows you choose what counts as covered: a fullscreen app only, or any maximized window. Windows has no public temperature reading, so there is no heat rule there.</p>
+  <p class="foot-note">You choose what counts as covered: only a fullscreen app, a maximized window too, or nothing at all. Battery is being saved when Low Power Mode is on (Mac) or battery saver is on (Windows).</p>
 </section>
 
-<section class="band split" id="studio" aria-labelledby="studio-h">
-  <div class="lede">
-    <h2 id="studio-h">Tuned in Studio.</h2>
-    <p>Lumina sits in the menu bar on Mac and the notification area on Windows. Studio opens when you want to change something, and closes when you are done.</p>
+<section class="band" id="studio" aria-labelledby="studio-h">
+  <div class="split">
+    <div>
+      <div class="lede">
+        <h2 id="studio-h">Tuned in Studio.</h2>
+        <p>Murux sits in the menu bar on Mac and the notification area on Windows. Studio opens when you want to change something. These are some of its controls; move them.</p>
+      </div>
+      <div class="tuner" role="group" aria-label="Adjust the demo wallpaper">
+        <label>Brightness <output></output><input type="range" name="brightness" min="-0.5" max="0.5" step="0.05" value="0"></label>
+        <label>Saturation <output></output><input type="range" name="saturation" min="0" max="2" step="0.05" value="1"></label>
+        <label>Hue <output></output><input type="range" name="hue" min="-180" max="180" step="1" value="0"></label>
+        <label>Speed <output></output><input type="range" name="speed" min="0.25" max="4" step="0.25" value="1"></label>
+        <button type="button" class="key small" id="tuner-reset" disabled>Reset Adjustments</button>
+      </div>
+    </div>
+    <figure class="hung">
+      <div class="monitor tuned"><canvas id="tuner-canvas"></canvas><i aria-hidden="true"></i></div>
+      <figcaption>Demo wallpaper, adjusted live</figcaption>
+    </figure>
   </div>
   <dl class="services">
     <div><dt>Fit</dt><dd>Fit, Fill or Stretch, and a crop locked to the display&rsquo;s shape.</dd></div>
@@ -213,26 +238,39 @@
     <h2 id="get-h">Two platforms.</h2>
     <p>Free, under the MIT licence. No account, no store, no subscription. Your files stay on your machine.</p>
   </div>
+  <p class="foot-note renamed">Murux was called Lumina until now. Version 0.6.1 still installs under that name.</p>
   <div class="gates">
     <article class="gate" id="mac">
       <div class="board slim"><p class="gate-name" data-flap="7">Mac</p><p class="gate-state" data-flap="12">Download</p></div>
-      <p>A disk image from GitHub Releases. Needs macOS 15 Sequoia or later; Apple Silicon recommended.</p>
-      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/latest">Download for Mac</a>
+      <p>Version 0.6.1, a 4 MB disk image. Needs macOS 15 Sequoia or later and Apple Silicon.</p>
+      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.6.1/Lumina-0.6.1.dmg">Download for Mac</a>
+      <h3>First launch</h3>
+      <ol>
+        <li>Open the disk image and drag Lumina to Applications.</li>
+        <li>Open Lumina. It isn&rsquo;t notarized by Apple yet, so macOS may block it.</li>
+        <li>If it does, go to System Settings, Privacy &amp; Security, and click Open Anyway.</li>
+      </ol>
+      <p class="tested">Tested on one Mac with its built-in display. Several displays on a Mac have not been tested yet.</p>
     </article>
     <article class="gate" id="windows">
-      <div class="board slim"><p class="gate-name" data-flap="7">Windows</p><p class="gate-state" data-flap="12" data-tone="amber">From source</p></div>
-      <p>There is no installer yet. On Windows 11 with Rust 1.87 or later, build it yourself:</p>
-      <pre><code>git clone https://github.com/Lyfae/Lumina.git
-cd Lumina\windows
-cargo build --release</code></pre>
-      <a class="key" href="https://github.com/Lyfae/Lumina/tree/master/windows">Windows build notes</a>
+      <div class="board slim"><p class="gate-name" data-flap="7">Windows</p><p class="gate-state" data-flap="12">Download</p></div>
+      <p>Version 0.6.1, a 1.5 MB installer. Needs 64-bit Windows 11.</p>
+      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.6.1/Lumina_0.6.1_x64-setup.exe">Download for Windows</a>
+      <h3>First launch</h3>
+      <ol>
+        <li>Run the installer. It isn&rsquo;t code-signed yet, so SmartScreen may warn you.</li>
+        <li>If it does, click More info, then Run anyway.</li>
+        <li>Open Lumina from the Start menu, then click its icon in the notification area.</li>
+      </ol>
+      <p class="tested">Tested on one Windows 11 PC. Videos play if WebView2 supports their codec.</p>
     </article>
   </div>
+  <p class="foot-note">Checksums and earlier versions are on the <a href="https://github.com/Lyfae/Lumina/releases">releases page</a>. Prefer to build it yourself? Follow the <a href="https://github.com/Lyfae/Lumina/tree/master/windows">build notes</a>.</p>
 </section>
 </main>
 
 <footer class="plate foot">
-  <span>Lumina is open source under the MIT licence.</span>
+  <span>Murux is open source under the MIT licence.</span>
   <span>Every wallpaper on this page is demo media drawn in code.</span>
   <a href="https://github.com/Lyfae/Lumina">github.com/Lyfae/Lumina</a>
 </footer>

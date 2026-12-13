@@ -199,3 +199,58 @@ applyKey.addEventListener('click', () => {
 });
 
 syncApply();
+
+// ---- Studio: the same ranges and the same maths as the app's Adjust sheet --------------
+
+const tuner = document.querySelector('.tuner');
+const tunerCanvas = document.getElementById('tuner-canvas');
+const tunerVeil = tunerCanvas.nextElementSibling;
+const tunerReset = document.getElementById('tuner-reset');
+const tuned = play(tunerCanvas, workById('tide'), { maxPixels: 420_000, time: 31 });
+const sliders = [...tuner.querySelectorAll('input')];
+const signed = (n) => `${n > 0 ? '+' : ''}${n}`;
+const READOUT = {
+  brightness: (v) => `${signed(Math.round(v * 100))}%`,
+  saturation: (v) => v.toFixed(2),
+  hue: (v) => `${signed(v)}°`,
+  speed: (v) => `${v.toFixed(2)}x`,
+};
+
+function tune() {
+  const value = {};
+  for (const input of sliders) {
+    value[input.name] = Number(input.value);
+    const text = READOUT[input.name](value[input.name]);
+    input.previousElementSibling.textContent = text;
+    input.setAttribute('aria-valuetext', text);
+  }
+  tunerCanvas.style.filter = `saturate(${value.saturation}) hue-rotate(${value.hue}deg)`;
+  // Brightness is a black or white veil over the picture.
+  tunerVeil.style.background = value.brightness < 0 ? '#000' : '#fff';
+  tunerVeil.style.opacity = String(Math.abs(value.brightness) * 2);
+  tuned.rate = value.speed;
+  tunerReset.disabled = sliders.every((input) => input.value === input.defaultValue);
+}
+
+tuner.addEventListener('input', tune);
+tunerReset.addEventListener('click', () => {
+  for (const input of sliders) input.value = input.defaultValue;
+  tune();
+  sliders[0].focus();
+  say('Adjustments reset.');
+});
+tune();
+
+// ---- Downloads ------------------------------------------------------------------------
+
+// On a Mac or a Windows PC, the key for the other system steps back.
+const agent = navigator.userAgent;
+const here = /Windows NT/.test(agent) ? 'windows' : /Macintosh/.test(agent) && navigator.maxTouchPoints < 2 ? 'mac' : '';
+for (const key of document.querySelectorAll('[data-get]')) {
+  if (here) key.classList.toggle('primary', key.dataset.get === here);
+  // The file downloads in place, so bring its first-launch steps into view.
+  key.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    document.getElementById(key.dataset.get).scrollIntoView();
+  });
+}
