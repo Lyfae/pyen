@@ -5,13 +5,22 @@
 //! sent to a wallpaper surface: numbers are forced finite and into range, so a bad
 //! value can never reach the renderer or the state file.
 
+use crate::monitors::MonitorInfo;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
 
+// What the system webview can decode: WebView2 on Windows, WebKit on macOS.
+#[cfg(not(target_os = "macos"))]
 pub const VIDEO_EXTENSIONS: &[&str] = &["mp4", "m4v", "mov", "webm", "mkv"];
+#[cfg(target_os = "macos")]
+pub const VIDEO_EXTENSIONS: &[&str] = &["mp4", "m4v", "mov", "webm"];
 pub const ANIMATED_EXTENSIONS: &[&str] = &["gif"];
+#[cfg(not(target_os = "macos"))]
 pub const IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "bmp", "webp", "avif"];
+#[cfg(target_os = "macos")]
+pub const IMAGE_EXTENSIONS: &[&str] =
+    &["png", "jpg", "jpeg", "bmp", "webp", "avif", "heic", "heif", "tif", "tiff"];
 pub const AUDIO_EXTENSIONS: &[&str] = &["mp3", "m4a", "aac", "wav", "flac", "ogg", "opus"];
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -288,6 +297,8 @@ pub struct Settings {
     pub pause_on_remote_session: bool,
     pub has_shown_onboarding: bool,
     pub last_shown_changelog_version: String,
+    /// macOS: the earlier Swift app's library has been brought over.
+    pub has_imported_old_app: bool,
     /// Presentation preferences owned by the UI (theme, accent, scale).
     pub ui: serde_json::Map<String, serde_json::Value>,
 }
@@ -303,6 +314,7 @@ impl Default for Settings {
             pause_on_remote_session: true,
             has_shown_onboarding: false,
             last_shown_changelog_version: String::new(),
+            has_imported_old_app: false,
             ui: serde_json::Map::new(),
         }
     }
@@ -362,12 +374,111 @@ pub struct AppData {
     pub library: Vec<LibraryItem>,
     /// Monitor id -> applied wallpaper.
     pub assignments: BTreeMap<String, Assignment>,
+    /// macOS: "Keep on startup" wallpapers from the earlier app whose display has not been
+    /// connected yet, by the first 8 characters of its id (all that app saved).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub pending_pins: BTreeMap<String, Assignment>,
     pub music: Music,
+}
+
+impl AppData {
+    /// Moves pending pins to the displays among `monitors` they belong to and returns the
+    /// ids of those displays. A display that already has a wallpaper keeps it.
+    pub fn claim_pending_pins(&mut self, monitors: &[MonitorInfo]) -> Vec<String> {
+        let mut claimed = Vec::new();
+        for monitor in monitors {
+            let id = monitor.id.to_lowercase();
+            let Some(key) = self.pending_pins.keys().find(|k| id.starts_with(k.as_str())).cloned()
+            else {
+                continue;
+            };
+            let Some(mut assignment) = self.pending_pins.remove(&key) else { continue };
+            if !self.assignments.contains_key(&monitor.id) {
+                assignment.monitor_identifier = monitor.id.clone();
+                self.assignments.insert(monitor.id.clone(), assignment);
+                claimed.push(monitor.id.clone());
+            }
+        }
+        claimed
+    }
+
+    /// Takes a file off every display, connected or not; slideshows just lose the one
+    /// image. Returns the ids of the assigned displays that changed.
+    pub fn remove_from_displays(&mut self, path: &str) -> Vec<String> {
+        let mut touched = Vec::new();
+        for (monitor, a) in self.assignments.iter_mut() {
+            if a.remove_file(path) {
+                touched.push(monitor.clone());
+            }
+        }
+        self.assignments.retain(|_, a| a.has_media());
+        for a in self.pending_pins.values_mut() {
+            a.remove_file(path);
+        }
+        self.pending_pins.retain(|_, a| a.has_media());
+        touched
+    }
+}
+
+impl Assignment {
+    /// True when the assignment used `path`.
+    fn remove_file(&mut self, path: &str) -> bool {
+        let before = (self.file_path.clone(), self.slideshow_items.len());
+        if self.file_path.as_deref().is_some_and(|p| p.eq_ignore_ascii_case(path)) {
+            self.file_path = None;
+            self.sanitize();
+        }
+        self.slideshow_items.retain(|p| !p.eq_ignore_ascii_case(path));
+        before != (self.file_path.clone(), self.slideshow_items.len())
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn wallpaper(path: &str) -> Assignment {
+        Assignment { file_path: Some(path.into()), keep_on_startup: true, ..Assignment::default() }
+    }
+
+    fn display(id: &str) -> MonitorInfo {
+        MonitorInfo { id: id.into(), ..MonitorInfo::default() }
+    }
+
+    #[test]
+    fn pending_pins_wait_for_their_display() {
+        let mut data = AppData::default();
+        data.pending_pins.insert("37d8832a".into(), wallpaper("/a.mp4"));
+        data.pending_pins.insert("bbbbbbbb".into(), wallpaper("/b.mp4"));
+        assert!(data.claim_pending_pins(&[display("CCCCCCCC-1")]).is_empty());
+        assert_eq!(data.pending_pins.len(), 2, "still waiting");
+
+        assert_eq!(data.claim_pending_pins(&[display("37D8832A-2D66")]), ["37D8832A-2D66"]);
+        let a = &data.assignments["37D8832A-2D66"];
+        assert_eq!(a.monitor_identifier, "37D8832A-2D66");
+        assert_eq!(a.file_path.as_deref(), Some("/a.mp4"));
+
+        // Cleared by the user: it must not come back when the display reconnects.
+        data.assignments.clear();
+        assert!(data.claim_pending_pins(&[display("37D8832A-2D66")]).is_empty());
+
+        // A wallpaper chosen in the meantime wins, and the old one is dropped.
+        data.assignments.insert("BBBBBBBB-1".into(), wallpaper("/mine.mp4"));
+        assert!(data.claim_pending_pins(&[display("BBBBBBBB-1")]).is_empty());
+        assert_eq!(data.assignments["BBBBBBBB-1"].file_path.as_deref(), Some("/mine.mp4"));
+        assert!(data.pending_pins.is_empty());
+    }
+
+    #[test]
+    fn removing_a_file_also_removes_it_from_pending_pins() {
+        let mut data = AppData::default();
+        data.assignments.insert("one".into(), wallpaper("/a.mp4"));
+        data.pending_pins.insert("bbbbbbbb".into(), wallpaper("/A.mp4"));
+        data.pending_pins.insert("cccccccc".into(), wallpaper("/c.mp4"));
+        assert_eq!(data.remove_from_displays("/a.mp4"), ["one"]);
+        assert!(data.assignments.is_empty());
+        assert_eq!(data.pending_pins.keys().collect::<Vec<_>>(), ["cccccccc"]);
+    }
 
     #[test]
     fn media_type_from_extension() {

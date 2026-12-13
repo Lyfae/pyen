@@ -2,15 +2,27 @@
 
 import { app, hasMedia, monitors, playbackText, selectedMonitor } from './state.js';
 import {
-  ACCENTS, DEFAULT_ACCENT, UI_SCALES, applyAppearance, call, clear, fileName, h, icon, invoke, isNewerVersion,
+  ACCENTS, DEFAULT_ACCENT, IS_MAC, UI_SCALES, applyAppearance, call, clear, fileName, h, icon, invoke, isNewerVersion,
   openModal, range, segmented, toast, toggle,
 } from './ui.js';
 import { ensureThumbnails, offThumbnails, thumbUrl } from './thumbs.js';
 
 const CHANGELOG = [
-  ['Windows preview', [
+  IS_MAC ? ['0.6.0', [
+    'A new Lumina Studio: each display hangs on a gallery wall, with your Library along the bottom.',
+    'Clicking a library item only stages it. Nothing reaches the desktop until you Apply.',
+    'Video wallpapers play in the Mac\'s own video player, using less than half the processor time of the web engine.',
+    'Your library, music and pinned wallpapers come over from the earlier app by themselves.',
+    'A new app icon: a gold frame corner that is also an L.',
+    'Pauses each display on its own when a window covers it, on lock, when the display sleeps, and in Low Power Mode.',
+    'The preview is drawn by the same renderer as the desktop, so what you stage is what you get.',
+    'Wallpapers on a drive that is unplugged stay in your library and return with the drive.',
+  ]] : ['0.6.0', [
     'Lumina Studio comes to Windows: video, GIF, image and slideshow wallpapers on every display, behind your desktop icons.',
+    'Clicking a library item only stages it. Nothing reaches the desktop until you Apply.',
     'Pauses automatically behind maximized or fullscreen apps, on lock, when the display is off, and in battery saver.',
+    'A paused wallpaper gives most of its memory back to Windows.',
+    'A new app icon: a gold frame corner that is also an L.',
     'The preview is drawn by the same renderer as the desktop, so what you stage is what you get.',
     'Wallpapers on a drive that is unplugged stay in your library and return with the drive.',
   ]],
@@ -45,6 +57,7 @@ export function openSettings() {
   const dialog = openModal({ title: 'Settings', width: '31rem', body: h('div') });
   const render = () => {
     const s = app.snapshot.data.settings;
+    const saver = IS_MAC ? 'Pause in Low Power Mode' : 'Pause in battery saver';
     const ui = s.ui || {};
     const set = (patch) => saveSettings(patch).then(render);
     const setUi = (patch) => saveUi(patch).then(render);
@@ -83,7 +96,7 @@ export function openSettings() {
       ),
       section(
         'General',
-        settingRow('Launch at sign-in', 'Start Lumina in the tray when you sign in to Windows.',
+        settingRow('Launch at sign-in', IS_MAC ? 'Start Lumina in the menu bar when you log in.' : 'Start Lumina in the tray when you sign in to Windows.',
           toggle(app.snapshot.autostart, async (v) => {
             await call('set_autostart', { enabled: v });
             app.snapshot.autostart = v;
@@ -99,13 +112,13 @@ export function openSettings() {
       section(
         'Battery & Performance',
         h('div.field', h('label', 'Pause when a display is covered'),
-          segmented([['never', 'Never'], ['fullscreen', 'Fullscreen apps'], ['maximized', 'Maximized or fullscreen']], s.pauseWhenCovered, (v) => set({ pauseWhenCovered: v }))),
+          segmented([['never', 'Never'], ['fullscreen', 'Fullscreen apps'], ['maximized', IS_MAC ? 'Zoomed or fullscreen' : 'Maximized or fullscreen']], s.pauseWhenCovered, (v) => set({ pauseWhenCovered: v }))),
         h('div.small.muted', 'A wallpaper nobody can see costs nothing when it is paused. Each display is judged on its own.'),
-        settingRow('Pause in battery saver', 'Stops playback while Windows battery saver is on.',
-          toggle(s.pauseOnBatterySaver, (v) => set({ pauseOnBatterySaver: v }), { label: 'Pause in battery saver' })),
-        settingRow('Pause on battery power', 'Stops playback whenever the PC is unplugged.',
+        settingRow(saver, IS_MAC ? 'Stops playback while Low Power Mode is on.' : 'Stops playback while Windows battery saver is on.',
+          toggle(s.pauseOnBatterySaver, (v) => set({ pauseOnBatterySaver: v }), { label: saver })),
+        settingRow('Pause on battery power', `Stops playback whenever the ${IS_MAC ? 'Mac' : 'PC'} is unplugged.`,
           toggle(s.pauseOnBattery, (v) => set({ pauseOnBattery: v }), { label: 'Pause on battery power' })),
-        settingRow('Pause in remote desktop sessions', 'Video over a remote connection is slow and wasteful.',
+        IS_MAC ? null : settingRow('Pause in remote desktop sessions', 'Video over a remote connection is slow and wasteful.',
           toggle(s.pauseOnRemoteSession, (v) => set({ pauseOnRemoteSession: v }), { label: 'Pause in remote desktop sessions' })),
       ),
       section(
@@ -122,7 +135,7 @@ export function openSettings() {
 // ---- updates -------------------------------------------------------------------
 
 /// Asks GitHub for the latest release. Only the version number is read; Lumina never
-/// downloads or runs anything. A release counts only if it ships a Windows installer.
+/// downloads or runs anything. A release counts only if it ships an installer for this system.
 export async function checkForUpdates(interactive) {
   try {
     const response = await fetch('https://api.github.com/repos/Lyfae/Lumina/releases/latest', {
@@ -134,8 +147,9 @@ export async function checkForUpdates(interactive) {
     if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
     const release = await response.json();
     const version = String(release.tag_name || '').replace(/^v/i, '');
-    const hasWindowsBuild = (release.assets || []).some((a) => /\.(exe|msi)$/i.test(String(a.name || '')));
-    if (hasWindowsBuild && isNewerVersion(version, app.snapshot.version)) {
+    const installer = IS_MAC ? /\.dmg$/i : /\.(exe|msi)$/i;
+    const hasBuild = (release.assets || []).some((a) => installer.test(String(a.name || '')));
+    if (hasBuild && isNewerVersion(version, app.snapshot.version)) {
       app.update = { version };
       if (interactive) toast(`Lumina ${version} is available`);
     } else {
@@ -155,11 +169,11 @@ export function openAbout() {
     const a = app.snapshot.data.assignments[m.id];
     const what = !hasMedia(a) ? 'no wallpaper' : a.slideshowItems.length ? `slideshow (${a.slideshowItems.length})` : fileName(a.filePath);
     const state = hasMedia(a) ? ` · ${playbackText(status.playback[m.id])}` : '';
-    return `Display ${m.index + 1}  ${m.bounds.width}×${m.bounds.height} @${Math.round(m.scale * 100)}%  ${what}${state}`;
+    return `Display ${m.index + 1}  ${m.pixels[0]}×${m.pixels[1]} @${Math.round(m.scale * 100)}%  ${what}${state}`;
   });
   const sys = status.system;
   lines.push(
-    `Power: ${sys.onBattery ? 'battery' : 'plugged in'}${sys.batterySaver ? ', battery saver on' : ''}`,
+    `Power: ${sys.onBattery ? 'battery' : 'plugged in'}${sys.batterySaver ? IS_MAC ? ', Low Power Mode on' : ', battery saver on' : ''}`,
     `Library: ${app.snapshot.data.library.length} items · Music: ${app.snapshot.data.music.tracks.length} tracks`,
   );
   openModal({
@@ -167,7 +181,7 @@ export function openAbout() {
     width: '34rem',
     body: [
       h('div.about-hero', h('div.brand-tile.big', h('img', { src: 'assets/app-icon.png', alt: '' })),
-        h('div.col', h('div.title', 'Lumina Studio'), h('div', { style: { color: 'var(--accent-text)' } }, `Version ${app.snapshot.version} for Windows`),
+        h('div.col', h('div.title', 'Lumina Studio'), h('div', { style: { color: 'var(--accent-text)' } }, `Version ${app.snapshot.version} for ${IS_MAC ? 'Mac' : 'Windows'}`),
           h('div.small.muted', 'Live wallpapers for every display. Free, fast, and battery-friendly.'))),
       h('pre.status-card', lines.join('\n')),
       h('h3', 'Changelog'),
@@ -190,8 +204,8 @@ export function openOnboarding() {
     width: '30rem',
     onClose: done,
     body: [
-      h('p.muted', 'Live wallpapers for Windows: free, battery-aware, and per-display.'),
-      point('pause', 'Designed to stay out of the way', 'Playback pauses behind maximized or fullscreen apps, on lock, and in battery saver.'),
+      h('p.muted', `Live wallpapers for ${IS_MAC ? 'Mac' : 'Windows'}: free, battery-aware, and per-display.`),
+      point('pause', 'Designed to stay out of the way', IS_MAC ? 'Playback pauses behind zoomed or fullscreen apps, on lock, and in Low Power Mode.' : 'Playback pauses behind maximized or fullscreen apps, on lock, and in battery saver.'),
       point('sliders', 'You stay in control', 'Stage crop, speed, scaling and effects in the preview, then Apply to Wallpaper when it looks right.'),
       point('display', 'Every display, independently', 'Different wallpapers per monitor, synced playback, or slideshows with Ken Burns motion.'),
       point('pin', 'Keep on startup', 'Turn it on for wallpapers you want back every time Lumina starts.'),

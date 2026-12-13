@@ -1,4 +1,6 @@
-//! Launch at sign-in via the per-user Run key. No admin rights, no service, and the
+//! Launch at sign-in, and opening links.
+//!
+//! Sign-in uses the per-user Run key. No admin rights, no service, and the
 //! entry is visible and switchable in Task Manager > Startup apps.
 
 use windows::core::{w, HSTRING, PCWSTR};
@@ -15,7 +17,7 @@ fn command_line() -> Option<String> {
     Some(format!("\"{}\" {}", exe.display(), AUTOSTART_FLAG))
 }
 
-pub fn is_enabled() -> bool {
+pub fn autostart_enabled() -> bool {
     let mut size = 0u32;
     unsafe {
         RegGetValueW(HKEY_CURRENT_USER, RUN_KEY, VALUE, RRF_RT_REG_SZ, None, None, Some(&mut size))
@@ -24,7 +26,7 @@ pub fn is_enabled() -> bool {
     }
 }
 
-pub fn set_enabled(enabled: bool) -> Result<(), String> {
+pub fn set_autostart(enabled: bool) -> Result<(), String> {
     unsafe {
         if enabled {
             let command = command_line().ok_or("could not resolve the Lumina executable path")?;
@@ -43,11 +45,29 @@ pub fn set_enabled(enabled: bool) -> Result<(), String> {
         } else {
             let result = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, VALUE);
             // Already absent counts as success.
-            if result.is_ok() || !is_enabled() {
+            if result.is_ok() || !autostart_enabled() {
                 Ok(())
             } else {
                 Err(result.to_hresult().message())
             }
         }
     }
+}
+
+/// Opens a page in the default browser. Callers pass fixed URLs only.
+pub fn open_url(url: &str) -> Result<(), String> {
+    let status = unsafe {
+        windows::Win32::UI::Shell::ShellExecuteW(
+            None,
+            w!("open"),
+            &HSTRING::from(url),
+            None,
+            None,
+            windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL,
+        )
+    };
+    if status.0 as isize <= 32 {
+        return Err("Could not open the page".into());
+    }
+    Ok(())
 }

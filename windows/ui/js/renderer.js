@@ -10,6 +10,10 @@
 //             <video> / <img> / <canvas>
 //     .lr-tint      brightness: black or white veil above everything
 //
+// On a macOS desktop surface, videos that need no web-only effect play in AVPlayer
+// instead (`options.native`, see native-video.js). Its picture sits above this page; the
+// matching Layer here is an empty placeholder that keeps the bookkeeping the same.
+//
 // Rules the renderer keeps, each of which was a bug class in the macOS engine:
 //   * A frozen frame is never started by a policy, speed or sync change.
 //   * Paused means paused for every media type, including at load time.
@@ -17,6 +21,8 @@
 //     assignment as a whole.
 //   * Brightness, opacity and colour apply to slideshows too.
 //   * Nothing from the previous media survives a switch or a clear.
+
+import { NativeVideo, canPlayNatively } from './native-video.js';
 
 const EASING = {
   linear: 'linear',
@@ -115,9 +121,18 @@ class Layer {
     this.ready = false;
     this.animation = null;
     this.frozenCanvas = null;
+    this.native = null; // NativeVideo, when AVPlayer shows this layer
+  }
+
+  pause() {
+    if (this.media instanceof HTMLVideoElement) this.media.pause();
+    this.native?.pause();
+    this.animation?.pause();
   }
 
   dispose() {
+    this.native?.dispose();
+    this.native = null;
     this.animation?.cancel();
     this.animation = null;
     const m = this.media;
@@ -137,10 +152,16 @@ class Layer {
 export class WallpaperRenderer {
   /// options.preview: muted, never reports health, ignores cross-display sync.
   /// options.onProblem(text | null): called when playback breaks or recovers.
+  /// options.requestPlay(retry): has the app run `retry` (macOS, see askToPlay).
+  /// options.native: Tauri's `invoke`, given only where the AVPlayer backend exists.
   constructor(container, options = {}) {
     this.container = container;
     this.preview = !!options.preview;
     this.onProblem = options.onProblem || (() => {});
+    this.native = options.native || null;
+    this.requestPlay = options.requestPlay || null;
+    this.asked = null; // the video a play request was already made for
+    this.nativeRefused = new Set(); // files AVPlayer could not open; the web engine tries
     container.classList.add('lr-root');
 
     this.stage = div('lr-stage');
@@ -166,6 +187,8 @@ export class WallpaperRenderer {
     this.ended = false;
     this.lastProblem = null;
     this.stallTimer = 0;
+    this.poll = 0;
+    this.carry = null; // where the same file was playing, when only the engine changes
 
     this.slideIndex = 0;
     this.slideTimer = 0;
@@ -194,6 +217,7 @@ export class WallpaperRenderer {
     this.assignment = next;
     if (key !== this.mediaKey) {
       this.mediaKey = key;
+      this.carry = this.positionToKeep(previous, next);
       this.loadMedia();
     } else if (next) {
       this.applySettings(previous);
@@ -221,6 +245,7 @@ export class WallpaperRenderer {
     const delay = Math.max(0, epochMs - Date.now());
     this.later(() => {
       const video = this.video();
+      this.layer?.native?.seek(0);
       if (video && !this.isStatic()) {
         this.stopReverse();
         this.ended = false;
@@ -239,6 +264,7 @@ export class WallpaperRenderer {
   /// After sleep, a video element can be left stalled; nudge it.
   wake() {
     this.applyPlayState();
+    this.pushNative(this.layer, true);
     this.syncNow();
   }
 
@@ -247,7 +273,25 @@ export class WallpaperRenderer {
   keyOf(a) {
     if (!a) return '';
     if (a.slideshowItems?.length) return `slides:${a.slideshowItems.join('|')}`;
-    return `file:${a.filePath}`;
+    return `${this.playsNatively(a) ? 'native' : 'file'}:${a.filePath}`;
+  }
+
+  playsNatively(a) {
+    return !!this.native && canPlayNatively(a) && !this.nativeRefused.has(a.filePath);
+  }
+
+  /// Turning on an effect can move a video to the other engine. Returns a function that
+  /// finds the current playhead, so the picture carries on instead of starting over.
+  positionToKeep(previous, next) {
+    if (!previous || !next || previous.filePath !== next.filePath || this.ended) return null;
+    if (previous.videoFrameTime !== next.videoFrameTime) return null;
+    const video = this.video();
+    if (video) {
+      const time = video.currentTime;
+      return async () => time;
+    }
+    const native = this.layer?.ready && this.layer.native;
+    return native ? async () => (await native.status()).time : null;
   }
 
   isSlideshow() {
@@ -293,11 +337,12 @@ export class WallpaperRenderer {
 
   applyLook() {
     const a = this.assignment;
+    this.pushNative(this.layer);
     if (!a) {
       // Cleared: nothing may linger, including the brightness veil.
       this.stage.style.opacity = '1';
       this.stage.style.filter = '';
-      this.tint.style.background = 'transparent';
+      this.setTint('transparent');
       return;
     }
     this.stage.style.opacity = String(clamp(a.opacity ?? 1, 0, 1));
@@ -307,12 +352,41 @@ export class WallpaperRenderer {
     const hue = clamp(a.hue ?? 0, -180, 180);
     if (Math.abs(hue) > 0.5) filters.push(`hue-rotate(${hue}deg)`);
     this.stage.style.filter = filters.join(' ');
-    const b = clamp(a.brightness ?? 0, -0.5, 0.5);
-    if (Math.abs(b) <= 0.001) this.tint.style.background = 'transparent';
-    else {
-      const alpha = Math.min(1, Math.abs(b) * 2);
-      this.tint.style.background = b < 0 ? `rgba(0,0,0,${alpha})` : `rgba(255,255,255,${alpha})`;
-    }
+    const veil = this.veil();
+    if (!veil) this.setTint('transparent');
+    else this.setTint(veil < 0 ? `rgba(0,0,0,${-veil})` : `rgba(255,255,255,${veil})`);
+  }
+
+  /// Brightness as a veil: -1 is solid black, 1 solid white, 0 none.
+  veil() {
+    const b = clamp(this.assignment?.brightness ?? 0, -0.5, 0.5);
+    return Math.abs(b) <= 0.001 ? 0 : b * 2;
+  }
+
+  /// An unused veil is taken out of the page: even a see-through layer above a video can
+  /// keep the system from showing it the cheap way.
+  setTint(background) {
+    this.tint.style.background = background;
+    this.tint.style.display = background === 'transparent' ? 'none' : '';
+  }
+
+  /// Sends the native player everything it needs to look and play like the assignment.
+  pushNative(layer, force = false) {
+    const a = this.assignment;
+    if (!a || !layer?.native || !layer.box) return;
+    layer.native.update(
+      {
+        paused: this.paused || layer !== this.layer,
+        speed: this.speed(),
+        volume: clamp(a.audioVolume ?? 0, 0, 1),
+        opacity: clamp(a.opacity ?? 1, 0, 1),
+        veil: this.veil(),
+        frame: layer.box.frame,
+        media: layer.box.media,
+        cropped: !isFullCrop(a.cropRect),
+      },
+      force,
+    );
   }
 
   relayout() {
@@ -322,7 +396,7 @@ export class WallpaperRenderer {
   }
 
   layoutLayer(layer) {
-    if (!layer.media && !layer.frozenCanvas) return;
+    if (!layer.media && !layer.frozenCanvas && !layer.naturalW) return;
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
     const slide = layer.kind === 'slide';
@@ -332,6 +406,8 @@ export class WallpaperRenderer {
     const box = computeLayout(w, h, layer.naturalW, layer.naturalH, crop, scaling);
     px(layer.frame, box.frame);
     for (const child of layer.frame.children) px(child, box.media);
+    layer.box = box;
+    this.pushNative(layer);
   }
 
   // ---- media lifecycle -----------------------------------------------------
@@ -346,6 +422,7 @@ export class WallpaperRenderer {
     this.stopReverse();
     this.slideTimer = 0;
     this.stallTimer = 0;
+    this.poll = 0;
     this.ended = false;
     this.loopFadeArmed = true;
     for (const layer of [...this.outgoing, ...this.held]) layer.dispose();
@@ -361,8 +438,7 @@ export class WallpaperRenderer {
   retire(layer, seconds) {
     if (!layer) return;
     this.outgoing.add(layer);
-    if (layer.media instanceof HTMLVideoElement) layer.media.pause();
-    layer.animation?.pause();
+    layer.pause();
     const done = () => {
       this.outgoing.delete(layer);
       layer.dispose();
@@ -379,7 +455,13 @@ export class WallpaperRenderer {
     this.layer = layer;
     layer.ready = true;
     this.layoutLayer(layer);
-    if (seconds > 0) {
+    // The native picture is above the page. Going native, it fades in over what was here;
+    // going back to the page, it fades out to reveal the new media, already in place.
+    const above = old.filter((l) => l.native);
+    const curve = this.assignment?.crossfadeEasing || 'easeInOut';
+    if (layer.native) layer.native.fade(true, seconds, curve);
+    else for (const previous of above) previous.native.fade(false, seconds, curve);
+    if (seconds > 0 && (layer.native || !above.length)) {
       layer.el.style.transition = `opacity ${seconds}s ${easing}`;
       // Force a style flush so the transition starts from 0.
       void layer.el.offsetWidth;
@@ -415,6 +497,7 @@ export class WallpaperRenderer {
     this.stopReverse();
     this.slideTimer = 0;
     this.stallTimer = 0;
+    this.poll = 0;
     this.ended = false;
     this.loopFadeArmed = true;
     this.fade.style.transition = 'none';
@@ -427,8 +510,7 @@ export class WallpaperRenderer {
     this.layer = null;
     if (current) {
       if (a && current.ready) {
-        if (current.media instanceof HTMLVideoElement) current.media.pause();
-        current.animation?.pause();
+        current.pause();
         this.held.add(current);
       } else {
         current.dispose();
@@ -445,7 +527,8 @@ export class WallpaperRenderer {
       return;
     }
     const type = a.mediaType;
-    if (type === 'video') this.loadVideo(a, token);
+    if (type === 'video' && this.playsNatively(a)) this.loadNativeVideo(a, token);
+    else if (type === 'video') this.loadVideo(a, token);
     else this.loadImage(a, token, type === 'animatedImage' ? 'animatedImage' : 'image');
   }
 
@@ -518,7 +601,51 @@ export class WallpaperRenderer {
 
   // ---- video ---------------------------------------------------------------
 
+  /// Plays through AVPlayer. If it cannot open the file, the web engine gets a try, and
+  /// that path reports the problem if it fails too.
+  async loadNativeVideo(a, token) {
+    const layer = new Layer('native', a.filePath);
+    this.fade.appendChild(layer.el);
+    this.layer = layer;
+    const carried = this.carry ? await this.carry() : null;
+    if (token !== this.token) return;
+    const fraction = carried == null && a.videoFrameTime != null ? clamp(a.videoFrameTime, 0, 1) : null;
+    layer.native = new NativeVideo(this.native, a.filePath, carried || 0, fraction);
+    const refuse = () => {
+      this.nativeRefused.add(a.filePath);
+      this.setAssignment(this.assignment);
+    };
+    const status = await layer.native.ready();
+    if (token !== this.token) return;
+    if (!status || !(status.width > 0 && status.height > 0)) return refuse();
+    layer.naturalW = status.width;
+    layer.naturalH = status.height;
+    layer.duration = status.duration;
+    this.present(layer, this.crossfadeSeconds());
+    this.report(null);
+    this.syncNow();
+
+    // AVPlayer sends nothing when playback breaks, so look in on it now and then.
+    let last = -1;
+    let stuck = 0;
+    const watch = setInterval(async () => {
+      if (token !== this.token) return clearInterval(watch);
+      if (this.paused) return void (stuck = 0);
+      const now = await layer.native.status();
+      if (token !== this.token || this.paused) return;
+      if (now.state === 'failed') return refuse();
+      stuck = Math.abs(now.time - last) < 0.0005 ? stuck + 1 : 0;
+      last = now.time;
+      if (stuck === 1) this.pushNative(layer, true);
+      if (stuck === 2) this.report('This wallpaper has stopped playing. Try applying it again.');
+      if (!stuck) this.report(null);
+      this.syncNow(now);
+    }, SYNC_CHECK_MS);
+    this.timers.add(watch);
+  }
+
   loadVideo(a, token) {
+    const carry = this.carry;
     const layer = new Layer('video', a.filePath);
     const video = document.createElement('video');
     video.muted = true; // set for real in applyAudio once it is the current layer
@@ -541,12 +668,20 @@ export class WallpaperRenderer {
       this.report(null);
     };
 
-    video.addEventListener('loadedmetadata', () => {
+    let placed = !carry || this.isStatic();
+    video.addEventListener('loadedmetadata', async () => {
+      const carried = placed ? null : await carry();
       if (token !== this.token) return;
       layer.naturalW = video.videoWidth;
       layer.naturalH = video.videoHeight;
       const start = this.assignment?.videoFrameTime;
-      if (start != null && Number.isFinite(video.duration)) {
+      if (carried != null) {
+        placed = true;
+        const target = carried < video.duration ? carried : 0;
+        // WebKit sends no `seeked` for a jump to where it already is.
+        if (Math.abs(video.currentTime - target) > 0.001) video.currentTime = target;
+        else if (video.readyState >= 2) show();
+      } else if (start != null && Number.isFinite(video.duration)) {
         video.currentTime = clamp(start, 0, 1) * Math.max(0, video.duration - 0.05);
       }
       this.applyVideoSettings();
@@ -554,9 +689,12 @@ export class WallpaperRenderer {
       this.syncNow();
     });
     // First decodable frame: safe to reveal (also covers the frozen-frame case).
-    video.addEventListener('loadeddata', show);
+    video.addEventListener('loadeddata', () => {
+      // A carried-over position waits for its seek, so the first frame never flashes.
+      if (placed && !video.seeking) show();
+    });
     video.addEventListener('seeked', () => {
-      if (!shown && video.readyState >= 2) show();
+      if (!shown && placed && video.readyState >= 2) show();
       this.onReverseSeeked();
     });
     video.addEventListener('ended', () => this.onVideoEnded(token));
@@ -581,7 +719,7 @@ export class WallpaperRenderer {
       const code = video.error?.code;
       const text =
         code === 4
-          ? 'This video format or codec is not supported on this PC.'
+          ? 'This video format or codec is not supported on this computer.'
           : code === 2
             ? 'The video file could not be read. It may have moved or the drive is offline.'
             : 'This video could not be played.';
@@ -590,14 +728,6 @@ export class WallpaperRenderer {
     });
 
     video.src = fileUrl(a.filePath);
-
-    // Loop fade and bounce need to watch the playhead; one light poll covers both
-    // and only does work while a video is actually advancing.
-    const poll = setInterval(() => {
-      if (token !== this.token) return clearInterval(poll);
-      this.pollVideo();
-    }, LOOP_POLL_MS);
-    this.timers.add(poll);
 
     const syncCheck = setInterval(() => {
       if (token !== this.token) return clearInterval(syncCheck);
@@ -616,6 +746,22 @@ export class WallpaperRenderer {
     video.playbackRate = this.speed();
     video.defaultPlaybackRate = this.speed();
     this.applyAudio();
+    this.applyPoll();
+  }
+
+  /// Loop fade, bounce and play once have to watch the playhead. A plain loop does not,
+  /// and waking the processor 20 times a second for nothing would cost battery.
+  applyPoll() {
+    const a = this.assignment;
+    const needed = !this.isStatic() && (a.loopMode !== 'loop' || a.loopFadeEnabled);
+    if (needed === !!this.poll) return;
+    if (needed) {
+      this.poll = setInterval(() => this.pollVideo(), LOOP_POLL_MS);
+      this.timers.add(this.poll);
+    } else {
+      this.cancel(this.poll);
+      this.poll = 0;
+    }
   }
 
   applyAudio() {
@@ -636,6 +782,13 @@ export class WallpaperRenderer {
         previous?.slideshowTransition !== a.slideshowTransition;
       if (kenBurnsChanged || timingChanged) this.showSlide(this.slideIndex, true);
       return;
+    }
+    if (this.layer?.native) {
+      if (previous?.videoFrameTime !== a.videoFrameTime && a.videoFrameTime != null) {
+        this.layer.native.seek(clamp(a.videoFrameTime, 0, 1) * Math.max(0, (this.layer.duration || 0) - 0.05));
+      }
+      this.pushNative(this.layer);
+      if (previous?.playbackSpeed !== a.playbackSpeed) this.syncNow();
     }
     const video = this.video();
     if (video) {
@@ -680,6 +833,10 @@ export class WallpaperRenderer {
       else this.thawGif(layer);
       return;
     }
+    if (layer.native) {
+      this.pushNative(layer);
+      return;
+    }
     const video = this.video();
     if (!video) return;
     const shouldPlay = !this.paused && !this.isStatic() && !this.ended;
@@ -693,6 +850,7 @@ export class WallpaperRenderer {
       const attempt = video.play();
       if (attempt) {
         attempt.catch((err) => {
+          if (err?.name === 'NotAllowedError' && this.askToPlay(video)) return;
           // Autoplay with sound can be refused; fall back to muted rather than a black screen.
           if (err?.name === 'NotAllowedError' && !video.muted) {
             video.muted = true;
@@ -701,6 +859,18 @@ export class WallpaperRenderer {
         });
       }
     }
+  }
+
+  /// In Low Power Mode WebKit refuses to start a video nobody clicked on, even a muted
+  /// one. A play request that comes from the app itself is accepted, so ask for one.
+  /// Returns false when there is nobody to ask, or asking has already failed.
+  askToPlay(video) {
+    if (!this.requestPlay || this.asked === video) return false;
+    this.asked = video;
+    this.requestPlay(() => {
+      if (video === this.video()) this.applyPlayState();
+    });
+    return true;
   }
 
   onVideoEnded(token) {
@@ -770,6 +940,11 @@ export class WallpaperRenderer {
       return;
     }
     if (this.paused || video.paused) return;
+    // WebKit stops sending `ended` once a video has looped, but still sets the flag.
+    if (video.ended && !this.ended) {
+      this.onVideoEnded(this.token);
+      return;
+    }
 
     const fadeOn = a.loopFadeEnabled && a.loopMode === 'loop' && !this.isStatic();
     if (!fadeOn || !Number.isFinite(video.duration) || video.duration <= 0) return;
@@ -793,19 +968,32 @@ export class WallpaperRenderer {
 
   /// Keeps looping videos on different displays in step by deriving the playhead
   /// from a shared wall clock. Never touches paused, frozen or non-looping media.
-  syncNow() {
+  async syncNow(status) {
     if (this.preview || !this.sync || this.paused || this.reverse) return;
-    const video = this.video();
     const a = this.assignment;
-    if (!video || !a || this.isStatic() || a.loopMode !== 'loop') return;
-    const duration = video.duration;
-    if (!Number.isFinite(duration) || duration < 0.5 || video.seeking) return;
+    const native = this.layer?.ready && this.layer.native;
+    if (native) {
+      const now = status || (await native.status());
+      if (native !== this.layer?.native || now.state !== 'ready') return;
+      const target = this.syncTarget(now.time, now.duration);
+      if (target != null) native.seek(target);
+      return;
+    }
+    const video = this.video();
+    if (!video || !a || this.isStatic() || a.loopMode !== 'loop' || video.seeking) return;
+    const target = this.syncTarget(video.currentTime, video.duration);
+    if (target != null) video.currentTime = target;
+  }
+
+  /// Where a synced video should be, or null if it is close enough already.
+  syncTarget(time, duration) {
+    if (!Number.isFinite(duration) || duration < 0.5) return null;
     const elapsed = (Date.now() - this.syncEpochMs) / 1000;
-    if (elapsed < 0) return;
+    if (elapsed < 0) return null;
     const target = (elapsed * this.speed()) % duration;
-    let drift = Math.abs(video.currentTime - target);
+    let drift = Math.abs(time - target);
     drift = Math.min(drift, duration - drift); // circular distance
-    if (drift > SYNC_TOLERANCE_S) video.currentTime = target;
+    return drift > SYNC_TOLERANCE_S ? target : null;
   }
 
   // ---- slideshow -----------------------------------------------------------

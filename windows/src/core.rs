@@ -131,6 +131,55 @@ impl Core {
         }
     }
 
+    /// Runs once per profile. See `old_app`.
+    #[cfg(target_os = "macos")]
+    pub fn import_old_app(&self) {
+        // A throwaway profile for the checks starts empty unless it asks for this.
+        #[cfg(debug_assertions)]
+        if std::env::var_os("LUMINA_DATA_DIR").is_some() && std::env::var_os("LUMINA_IMPORT").is_none() {
+            return;
+        }
+        if self.data().settings.has_imported_old_app {
+            return;
+        }
+        let monitors = self.rt().monitors.clone();
+        let done = {
+            let mut data = self.data();
+            let done = crate::old_app::merge(&mut data, crate::old_app::read(), &monitors, store::now_secs());
+            data.settings.has_imported_old_app = true;
+            done
+        };
+        if done != Default::default() {
+            store::log(&format!("imported from the earlier app: {done:?}"));
+        }
+        self.save();
+    }
+
+    /// Gives imported wallpapers to displays that have turned up since the import.
+    pub fn claim_pending_pins(&self, app: &AppHandle) {
+        let monitors = self.rt().monitors.clone();
+        let paths: Vec<String> = {
+            let mut data = self.data();
+            if data.pending_pins.is_empty() {
+                return;
+            }
+            let before = data.pending_pins.len();
+            let claimed = data.claim_pending_pins(&monitors);
+            if data.pending_pins.len() == before {
+                return;
+            }
+            claimed
+                .iter()
+                .filter_map(|id| data.assignments.get(id))
+                .flat_map(|a| a.file_path.iter().chain(&a.slideshow_items).cloned())
+                .collect()
+        };
+        for path in paths {
+            self.authorize(app, &path);
+        }
+        self.save();
+    }
+
     pub fn data(&self) -> MutexGuard<'_, AppData> {
         lock(&self.data)
     }
@@ -203,7 +252,7 @@ impl Core {
             monitors,
             data,
             status: self.status(),
-            autostart: crate::autostart::is_enabled(),
+            autostart: crate::shell::autostart_enabled(),
         }
     }
 
@@ -235,7 +284,7 @@ impl Core {
     /// surfaces. Cheap and idempotent; call after anything that could change it.
     pub fn refresh_playback(&self, app: &AppHandle) {
         let settings = self.data().settings.clone();
-        let mut changed: Vec<(String, Playback)> = Vec::new();
+        let mut changed: Vec<(String, String, Playback)> = Vec::new();
         let any_change = {
             let mut rt = self.rt();
             let mut next = BTreeMap::new();
@@ -243,7 +292,7 @@ impl Core {
                 let p = policy::evaluate(&settings, &rt.system, rt.user_paused, &monitor.id);
                 if rt.playback.get(&monitor.id) != Some(&p) {
                     if let Some(wall) = rt.walls.get(&monitor.id) {
-                        changed.push((wall.label.clone(), p.clone()));
+                        changed.push((monitor.id.clone(), wall.label.clone(), p.clone()));
                     }
                 }
                 next.insert(monitor.id.clone(), p);
@@ -252,13 +301,25 @@ impl Core {
             rt.playback = next;
             any
         };
-        for (label, playback) in changed {
+        for (monitor_id, label, playback) in changed {
+            self.update_idle(app, &monitor_id, &label);
             let _ = app.emit_to(label.as_str(), "wallpaper:playback", playback);
         }
         if any_change {
             let _ = app.emit_to(STUDIO_LABEL, "status", self.status());
             crate::update_tray(app);
         }
+    }
+
+    /// Matches a surface's memory target to whether it is paused right now.
+    fn update_idle(&self, app: &AppHandle, monitor_id: &str, label: &str) {
+        let Some(window) = app.get_webview_window(label) else { return };
+        let (app, monitor_id) = (app.clone(), monitor_id.to_string());
+        desktop::set_idle(&window, move || {
+            let core = app.state::<Arc<Core>>();
+            let paused = core.rt().playback.get(&monitor_id).is_some_and(|p| p.paused);
+            paused
+        });
     }
 
     /// Sends the current assignment to one monitor's surface, if it has one.
@@ -344,6 +405,8 @@ impl Core {
             }
         }
         for wall in stale {
+            #[cfg(target_os = "macos")]
+            crate::native_video::forget(&wall.label);
             if let Some(window) = app.get_webview_window(&wall.label) {
                 let _ = window.destroy();
             }
@@ -367,7 +430,11 @@ impl Core {
                     }
                     None => match self.create_wall(app, host, monitor) {
                         Ok(wall) => {
+                            let label = wall.label.clone();
                             self.rt().walls.insert(monitor.id.clone(), wall);
+                            // A surface born paused (behind a maximized app, say) gets no
+                            // playback change to react to, so set its memory target now.
+                            self.update_idle(app, &monitor.id, &label);
                             // Covers a surface that asked for its state before it was registered.
                             self.push_wall_state(app, &monitor.id);
                         }
@@ -406,7 +473,7 @@ impl Core {
         };
         let label = format!("wall-{generation}");
         store::trace(&format!("create surface {label} for {}", monitor.name));
-        let window = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("wallpaper.html".into()))
+        let builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("wallpaper.html".into()))
             .title("Lumina Wallpaper")
             .decorations(false)
             .shadow(false)
@@ -414,12 +481,14 @@ impl Core {
             .skip_taskbar(true)
             .focused(false)
             .visible(false)
-            .drag_and_drop(false)
             .background_color(tauri::window::Color(0, 0, 0, 255))
-            .additional_browser_args(BROWSER_ARGS)
+            .additional_browser_args(BROWSER_ARGS);
+        #[cfg(windows)]
+        let builder = builder.drag_and_drop(false);
+        let window = builder
             .build()
             .map_err(|e| format!("window creation failed: {e}"))?;
-        let hwnd = window.hwnd().map_err(|e| e.to_string())?.0 as isize;
+        let hwnd = desktop::native_handle(&window)?;
         if let Err(e) = desktop::attach(hwnd, host, monitor.bounds) {
             let _ = window.destroy();
             return Err(e);
@@ -496,6 +565,7 @@ impl Core {
             SysEvent::Displays(monitors) => {
                 store::trace(&format!("displays changed: {}", monitors.len()));
                 self.rt().monitors = monitors;
+                self.claim_pending_pins(app);
                 schedule_sync(app);
                 let _ = app.emit_to(STUDIO_LABEL, "state", self.snapshot(app));
             }

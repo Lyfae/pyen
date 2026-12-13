@@ -19,6 +19,7 @@
 //! rebuild.
 
 use crate::monitors::Rect;
+use tauri::WebviewWindow;
 use windows::core::{w, BOOL};
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::MapWindowPoints;
@@ -43,6 +44,11 @@ pub struct DesktopHost {
 
 fn hwnd(raw: isize) -> HWND {
     HWND(raw as *mut core::ffi::c_void)
+}
+
+/// The native handle `attach` and `position` work on.
+pub fn native_handle(window: &WebviewWindow) -> Result<isize, String> {
+    Ok(window.hwnd().map_err(|e| e.to_string())?.0 as isize)
 }
 
 pub fn is_alive(raw: isize) -> bool {
@@ -151,6 +157,31 @@ pub fn position(window: isize, host: DesktopHost, bounds: Rect) -> Result<(), St
         )
         .map_err(|e| format!("SetWindowPos failed: {e}"))
     }
+}
+
+/// Tells WebView2 whether anyone is watching a surface. A paused surface asks for the
+/// low memory target and playing asks for normal again; playback itself is paused by
+/// the page. Measured gains are in the README ("Video power use on Windows").
+///
+/// `idle` is asked on the main thread, just before the target is set. Calls come from
+/// several threads and can run out of order, so a value decided earlier could be stale.
+pub fn set_idle(window: &WebviewWindow, idle: impl FnOnce() -> bool + Send + 'static) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+    };
+    use windows::core::Interface;
+    let _ = window.with_webview(move |webview| unsafe {
+        // Runtimes older than 1.0.1661 lack this interface; they just keep their memory.
+        let Ok(core) = webview.controller().CoreWebView2() else { return };
+        let Ok(core) = core.cast::<ICoreWebView2_19>() else { return };
+        let level = if idle() {
+            COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+        } else {
+            COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+        };
+        let _ = core.SetMemoryUsageTargetLevel(level);
+    });
 }
 
 /// True when `window` still exists and is still a child of `host`.

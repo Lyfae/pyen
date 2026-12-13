@@ -1,11 +1,12 @@
-# Lumina for Windows
+# Lumina for Windows and macOS
 
-The Windows build of Lumina Studio: video, GIF, image and slideshow wallpapers on every
+The Rust build of Lumina Studio (the folder keeps its original name): video, GIF, image and slideshow wallpapers on every
 display, behind your desktop icons, with ambient music and playback that pauses itself
 when nobody can see it.
 
-The macOS app in `Sources/Lumina` is untouched. This folder is a separate code base
-that follows the same product design and data model.
+It started as the Windows app and now also builds for macOS, where it is meant to
+replace the older Swift app in `Sources/Lumina`. Everything is shared except the
+files in `src/platform/<system>`.
 
 ## Requirements
 
@@ -15,7 +16,7 @@ that follows the same product design and data model.
 - WebView2 runtime (preinstalled on Windows 11)
 - To build: Rust 1.87+ with the MSVC toolchain. No Node, no .NET.
 
-## Build and run
+## Build and run on Windows
 
 ```powershell
 cd windows
@@ -32,13 +33,92 @@ then `cargo tauri build`. That writes an NSIS installer under `target\release\bu
 Lumina lives in the notification area (system tray). Left-click the icon for Studio;
 right-click for Music Widget, Pause Wallpapers and Quit.
 
+## Build and run on macOS
+
+Needs macOS 15 or later, Rust 1.87+ and the Xcode Command Line Tools.
+
+```bash
+cd windows
+cargo run                          # debug build
+npx @tauri-apps/cli@2 build        # Lumina.app and a DMG in target/release/bundle
+```
+
+`tauri.macos.conf.json` holds the Mac version number and bundle settings. The build is
+ad-hoc signed, so a downloaded copy has to be allowed in System Settings > Privacy &
+Security until it is signed with a Developer ID and notarized.
+
+What differs on macOS:
+
+| Piece | macOS |
+|---|---|
+| Desktop layer | A borderless window at the desktop window level, on every Space. No shell window to find or repair. |
+| System watcher | Lock, display sleep, wake and display changes arrive as notifications. Window coverage is sampled once a second and needs no screen recording permission. |
+| Power saving | Follows Low Power Mode. There is no remote-session setting. |
+| Launch at sign-in | A LaunchAgent in `~/Library/LaunchAgents`. |
+| Video | Looping MP4, MOV and M4V files play in AVPlayer (`src/platform/macos/native_video.rs`), drawn above the page. WebM, colour effects, bounce, play once, loop fade and frozen frames use the web engine, as on Windows. Switching between the two keeps the position. |
+| Formats | Decoded by AVFoundation or WebKit. Tested: H.264 MP4, HEVC MOV, VP9 WebM, GIF, HEIC, TIFF. MKV is refused. |
+| Data | `~/Library/Application Support/com.lyfae.lumina`. On first launch the library, music and pinned wallpapers of the Swift app are copied over (`src/platform/macos/old_app.rs`); its settings are not, and its own data is only read. |
+| Protected folders | macOS asks before Lumina may read Desktop, Documents, Downloads or external drives. |
+
+Tested on one Mac (Apple Silicon, macOS 27, built-in display): the checks below, pause
+and resume behind zoomed and fullscreen-size windows, and restoring a kept wallpaper at launch.
+Low Power Mode paused the wallpaper when the Mac was unplugged.
+Not exercised: more than one display, plugging displays in and out, lock, sleep, a real fullscreen Space, and an actual sign-in.
+
+### Video power use on macOS
+
+CPU of every Lumina process together, in percent of one core, on an M4 Pro (average of
+three 24-second runs each, December 2026):
+
+| Clip | Web engine | AVPlayer |
+|---|---|---|
+| 4K 30 fps HEVC | 10.6% | 4.7% |
+| 1080p 30 fps H.264 | 9.0% | 4.0% |
+
+Rules that keep it low: nothing is layered over the video unless brightness needs it, a
+muted file's sound is not decoded, the 50 ms playhead timer runs only for effects that
+need it, and AVPlayer may not keep the display awake.
+
+### Video power use on Windows
+
+Every Lumina process together (the app and its WebView2 processes), in percent of one
+core, on an RTX 4090 desktop with Windows 11 build 26300, one video wallpaper on a
+3840×2160 display, Studio closed (average of three 20-second runs each, December 2026):
+
+| Clip (VP9 WebM, 30 fps) | CPU before 0.6.0 changes | CPU in 0.6.0 | GPU in 0.6.0 |
+|---|---|---|---|
+| 1080p | 6.8% | 6.7% | 4.8% (decode 4.1%) |
+| 4K | 7.9% | 7.5% | 11.7% (decode 10.3%) |
+
+The shared changes (no playhead timer for a plain loop, no brightness layer at zero)
+make no measurable difference here, the same as on the Mac. Turning off `contain` and
+`overflow` around the video and the layer's opacity transition was tried and saved about
+0.4% of a core, within run-to-run noise, so `renderer.css` is unchanged. A paused wallpaper uses
+no measurable CPU. WebView2 reports hardware overlays as supported (NV12 with
+scaling), but whether the wallpaper actually gets one has not been checked with
+PresentMon.
+
+What does help on Windows is memory. A paused surface asks WebView2 for its low
+memory target (`desktop::set_idle`). Debug builds, one 4K wallpaper paused by the user:
+
+| Paused for 35–60 s | Before | With `set_idle` |
+|---|---|---|
+| Studio closed (two runs) | 640 MB working set, 494 MB private | 65 MB working set, 329 MB private |
+| Studio closed, music widget playing | 762 MB working set, 596 MB private | 636 MB working set, 592 MB private |
+
+With the widget open the gain is smaller, because the browser processes it shares stay
+at the normal target. Resuming took under 10 ms with and without it, no frames were
+dropped, CPU afterwards was the same, and music in the widget played on without a
+stall through a 60 s pause. Not measured: a release build, and one display paused while
+another plays.
+
 ## How it works
 
 | Piece | Where | What it does |
 |---|---|---|
-| Desktop layer | `src/desktop.rs` | Finds Explorer's `WorkerW` window and parents one borderless surface per display into it, so wallpapers sit behind icons and app windows. Handles both the Windows 11 24H2+ layout and the older one. |
+| Desktop layer | `src/platform/windows/desktop.rs` | Finds Explorer's `WorkerW` window and parents one borderless surface per display into it, so wallpapers sit behind icons and app windows. Handles both the Windows 11 24H2+ layout and the older one. |
 | Surfaces | `src/core.rs` | Creates, moves and destroys surfaces to match assignments and monitors. Recreates a surface that disappears (tested by closing one from outside and by restarting Explorer: the wallpaper was back and playing within about two seconds). A display with no wallpaper has no surface and costs nothing. |
-| System watcher | `src/system.rs` | One hidden window that receives lock, display-power, sleep/resume, display-change and shell-restart notifications, and samples once a second which displays are covered by a maximized or fullscreen app. |
+| System watcher | `src/platform/windows/system.rs` | One hidden window that receives lock, display-power, sleep/resume, display-change and shell-restart notifications, and samples once a second which displays are covered by a maximized or fullscreen app. |
 | Playback policy | `src/policy.rs` | Pure function: settings + system state -> play or pause, per display, with a reason shown in Studio. |
 | Storage | `src/store.rs`, `src/model.rs` | One JSON file, written atomically with a backup. Tolerant load, record by record. |
 | Commands | `src/commands.rs` | The only calls the UI can make. Every one validates its input. |
@@ -49,12 +129,12 @@ right-click for Music Widget, Pause Wallpapers and Quit.
 Data lives in `%APPDATA%\com.lyfae.lumina\state.json`; the thumbnail cache is in
 `%LOCALAPPDATA%\com.lyfae.lumina\thumbs`.
 
-## Differences from the macOS app
+## Differences from the Swift macOS app
 
 Deliberate:
 
 - **Preview first, for real.** Clicking a library item stages it in the preview.
-  Nothing reaches the desktop until Apply (or a double-click). On macOS a click applies
+  Nothing reaches the desktop until Apply (or a double-click). In the Swift app a click applies
   immediately.
 - **Pause when covered.** Windows has no "fullscreen space", so Lumina pauses a display
   when a maximized or fullscreen window covers it. Configurable: never, fullscreen
@@ -86,7 +166,10 @@ Not available yet:
 
 Tested on the one development machine (Windows 11 build 26300, two displays):
 
-- Everything in the Checks section below.
+- Everything in the Checks section below. For 0.6.0 (the shared Windows and macOS
+  code), `cargo test` (17), `logic.mjs` (10), `e2e.mjs` (25) and `ui-flows.mjs` (39) passed
+  with the test wallpapers kept on one display, so the two-display sync checks were
+  skipped.
 - A release build started with no Studio window restores a kept wallpaper and plays it.
 - A display pauses while a maximized window covers it.
 - Restarting Explorer: the wallpaper surface was rebuilt and playing within about two
@@ -99,7 +182,9 @@ and resolution changes, lock, display-off, battery saver, sleep/resume, the tray
 and real drag-and-drop onto Studio. Resuming after the covering window is restored was
 not observed on the desktop. Desktop icons
 were hidden on the test machine, so "behind the icons" was verified by capturing the
-desktop layer, not by seeing icons on top. No installer has been built or run.
+desktop layer, not by seeing icons on top. The 0.6.0 installer
+was installed, played a 4K wallpaper and was uninstalled on this machine only. It is not
+code-signed.
 
 ## Design
 
@@ -130,7 +215,7 @@ To re-run Impeccable's rendered-page detector: start a debug build, then
 ## Checks
 
 ```powershell
-cargo test                     # storage, model, policy (15 tests)
+cargo test                     # storage, model, policy, platform
 node checks/logic.mjs          # crop maths, layout, version compare, accent contrast (10 checks)
 ```
 
@@ -148,6 +233,12 @@ Debug builds open a local DevTools port (127.0.0.1:9223) for these checks. Relea
 builds do not. In a debug build, `LUMINA_STUDIO_POS="x,y"` places the Studio window
 (physical pixels). In any build, `LUMINA_TRACE=1` prints commands, surface changes and
 system events to stderr.
+
+`node checks/native-video.mjs` (macOS, needs ffmpeg, 26 checks) shows the same clip through
+AVPlayer and the web engine, compares the pictures, and tests switching between them.
+
+On macOS the same checks run with `LUMINA_DATA_DIR=<dir> cargo run`. WebKit has no
+DevTools port, so debug builds serve a small stand-in (`src/debug_bridge.rs`).
 
 ## Security notes
 

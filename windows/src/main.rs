@@ -1,19 +1,31 @@
-// Lumina for Windows.
+// Lumina for Windows and macOS.
 //
-// A tray app. Each display that has a wallpaper gets one borderless WebView2 surface
-// parented into the desktop layer (behind icons and app windows). Lumina Studio and
+// A tray (menu bar) app. Each display that has a wallpaper gets one borderless webview
+// placed in the desktop layer (behind icons and app windows). Lumina Studio and
 // the music widget are ordinary windows created on demand; Studio is destroyed when
 // closed, so an idle Lumina with no wallpaper holds no webview at all.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod autostart;
 mod commands;
 mod core;
+#[cfg(all(debug_assertions, target_os = "macos"))]
+mod debug_bridge;
+#[cfg_attr(windows, path = "platform/windows/desktop.rs")]
+#[cfg_attr(target_os = "macos", path = "platform/macos/desktop.rs")]
 mod desktop;
 mod model;
 mod monitors;
+#[cfg(target_os = "macos")]
+#[path = "platform/macos/native_video.rs"]
+mod native_video;
 mod policy;
+#[cfg(target_os = "macos")]
+#[path = "platform/macos/old_app.rs"]
+mod old_app;
+#[cfg_attr(windows, path = "platform/windows/shell.rs")]
+#[cfg_attr(target_os = "macos", path = "platform/macos/shell.rs")]
+mod shell;
 mod store;
 mod system;
 
@@ -88,13 +100,18 @@ pub fn ensure_widget(app: &AppHandle, show: bool) {
                     .skip_taskbar(true)
                     .visible(false)
                     .background_color(DARK)
+                    // The hidden widget is the audio player: keep its timers running.
+                    .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled)
+                    .accept_first_mouse(true)
                     .additional_browser_args(BROWSER_ARGS);
             // Top-right of the primary display's work area, 20 px in.
             let primary =
                 app.state::<Arc<Core>>().rt().monitors.iter().find(|m| m.primary).cloned();
             if let Some(m) = primary {
-                let x = (m.work_area.x + m.work_area.width) as f64 / m.scale - width - 20.0;
-                let y = m.work_area.y as f64 / m.scale + 20.0;
+                // Window positions are logical; macOS rectangles already are.
+                let scale = if cfg!(target_os = "macos") { 1.0 } else { m.scale };
+                let x = m.work_area.right() as f64 / scale - width - 20.0;
+                let y = m.work_area.y as f64 / scale + 20.0;
                 builder = builder.position(x, y);
             }
             match builder.build() {
@@ -203,9 +220,14 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
         .build()?;
     app.manage(TrayItems { pause });
 
+    // macOS tints a one-colour template to suit the menu bar; Windows shows the app tile.
+    #[cfg(target_os = "macos")]
+    let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray-macos.png"))?;
+    #[cfg(not(target_os = "macos"))]
     let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?;
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(icon)
+        .icon_as_template(cfg!(target_os = "macos"))
         .tooltip("Lumina")
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -235,7 +257,7 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
 }
 
 fn main() {
-    let autostarted = std::env::args().any(|a| a == autostart::AUTOSTART_FLAG);
+    let autostarted = std::env::args().any(|a| a == shell::AUTOSTART_FLAG);
 
     let app = tauri::Builder::default()
         // A second launch just brings Studio forward in the running instance.
@@ -263,6 +285,10 @@ fn main() {
             commands::open_studio,
             commands::wallpaper_hello,
             commands::wallpaper_report,
+            #[cfg(target_os = "macos")]
+            commands::native_video,
+            #[cfg(target_os = "macos")]
+            commands::allow_playback,
             commands::open_external,
             commands::quit,
         ])
@@ -280,8 +306,14 @@ fn main() {
             {
                 let _ = (&mut data_dir, &mut local_dir);
             }
+            // Menu bar app: no Dock icon.
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let core = Arc::new(Core::new(data_dir.join("state.json"), local_dir.join("thumbs")));
             core.rt().monitors = monitors::enumerate();
+            #[cfg(target_os = "macos")]
+            core.import_old_app();
+            core.claim_pending_pins(&handle);
             core.authorize_persisted(&handle);
             app.manage(core.clone());
             build_tray(app)?;
@@ -293,6 +325,9 @@ fn main() {
             system::start(core.sampling.clone(), move |event| {
                 watcher_core.handle_system_event(&watcher_handle, event)
             });
+
+            #[cfg(all(debug_assertions, target_os = "macos"))]
+            debug_bridge::start(&handle);
 
             if !autostarted {
                 open_studio(&handle);
@@ -319,6 +354,12 @@ fn main() {
         .expect("error while starting Lumina");
 
     app.run(|_app, event| {
+        // Opening Lumina again from Finder or Launchpad while it is running.
+        #[cfg(target_os = "macos")]
+        if let RunEvent::Reopen { .. } = event {
+            open_studio(_app);
+            return;
+        }
         // Lumina lives in the tray: closing the last window must not quit it.
         // An explicit exit (tray Quit) carries a code and is allowed through.
         if let RunEvent::ExitRequested { api, code, .. } = event {

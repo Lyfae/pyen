@@ -1,0 +1,94 @@
+//! Launch at sign-in, and opening links.
+//!
+//! Sign-in uses a per-user LaunchAgent. No admin rights, and the entry is visible and
+//! switchable in System Settings > General > Login Items.
+
+use std::path::{Path, PathBuf};
+
+pub const AUTOSTART_FLAG: &str = "--autostart";
+const AGENT_LABEL: &str = "com.lyfae.lumina.autostart";
+
+fn agent_path() -> Option<PathBuf> {
+    let home = std::env::var_os("HOME")?;
+    Some(Path::new(&home).join("Library/LaunchAgents").join(format!("{AGENT_LABEL}.plist")))
+}
+
+fn xml_escape(text: &str) -> String {
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+}
+
+fn agent_plist(exe: &str) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>{AGENT_LABEL}</string>
+    <key>AssociatedBundleIdentifiers</key><string>com.lyfae.lumina</string>
+    <key>ProgramArguments</key>
+    <array><string>{}</string><string>{AUTOSTART_FLAG}</string></array>
+    <key>RunAtLoad</key><true/>
+    <key>ProcessType</key><string>Interactive</string>
+</dict>
+</plist>
+"#,
+        xml_escape(exe)
+    )
+}
+
+/// True when the app runs from somewhere that will not exist at the next sign-in:
+/// the mounted disk image, or the random folder macOS uses for quarantined apps.
+fn is_temporary_location(exe: &str) -> bool {
+    exe.starts_with("/Volumes/") || exe.contains("/AppTranslocation/")
+}
+
+pub fn autostart_enabled() -> bool {
+    agent_path().is_some_and(|p| p.is_file())
+}
+
+pub fn set_autostart(enabled: bool) -> Result<(), String> {
+    let path = agent_path().ok_or("could not find your home folder")?;
+    if !enabled {
+        return match std::fs::remove_file(&path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+            _ => Ok(()),
+        };
+    }
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let exe = exe.to_str().ok_or("could not resolve the Lumina executable path")?;
+    if is_temporary_location(exe) {
+        return Err("Move Lumina to the Applications folder first".into());
+    }
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    // launchd reads the folder at the next sign-in. It is not loaded now, because that
+    // would start a second copy immediately.
+    std::fs::write(&path, agent_plist(exe)).map_err(|e| e.to_string())
+}
+
+/// Opens a page in the default browser. Callers pass fixed URLs only.
+pub fn open_url(url: &str) -> Result<(), String> {
+    match std::process::Command::new("/usr/bin/open").arg(url).status() {
+        Ok(status) if status.success() => Ok(()),
+        _ => Err("Could not open the page".into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plist_escapes_the_path_and_passes_the_flag() {
+        let plist = agent_plist("/Apps/A & B/Lumina");
+        assert!(plist.contains("<string>/Apps/A &amp; B/Lumina</string><string>--autostart</string>"));
+    }
+
+    #[test]
+    fn disk_image_and_translocated_copies_are_refused() {
+        assert!(is_temporary_location("/Volumes/Lumina/Lumina.app/Contents/MacOS/Lumina"));
+        assert!(is_temporary_location("/private/var/folders/x/AppTranslocation/y/d/Lumina.app"));
+        assert!(!is_temporary_location("/Applications/Lumina.app/Contents/MacOS/Lumina"));
+    }
+}

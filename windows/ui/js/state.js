@@ -3,6 +3,8 @@
 // `app.snapshot` is the backend's truth. `app.draft` is what the user is editing for
 // the selected display; nothing in it reaches the desktop until Apply.
 
+import { IS_MAC } from './ui.js';
+
 export const app = {
   snapshot: null,
   selectedMonitor: localStorage.getItem('lumina.selectedMonitor') || '',
@@ -13,7 +15,7 @@ export const app = {
   adjustOpen: localStorage.getItem('lumina.adjustOpen') !== '0',
   libraryCollapsed: localStorage.getItem('lumina.libraryCollapsed') === '1',
   music: { ready: false, playing: false, path: null, position: 0, duration: 0 },
-  update: null, // { version } when a newer Windows release exists
+  update: null, // { version } when a newer release exists for this system
 };
 
 export const FULL_CROP = Object.freeze({ x: 0, y: 0, width: 1, height: 1 });
@@ -78,7 +80,7 @@ export function mediaTypeOf(path) {
   const ext = String(path || '').split('.').pop().toLowerCase();
   if (['mp4', 'm4v', 'mov', 'webm', 'mkv'].includes(ext)) return 'video';
   if (ext === 'gif') return 'animatedImage';
-  if (['png', 'jpg', 'jpeg', 'bmp', 'webp', 'avif'].includes(ext)) return 'image';
+  if (['png', 'jpg', 'jpeg', 'bmp', 'webp', 'avif', 'heic', 'heif', 'tif', 'tiff'].includes(ext)) return 'image';
   return 'unknown';
 }
 
@@ -142,7 +144,7 @@ export const PAUSE_REASONS = {
   user: 'Paused by you',
   locked: 'Paused: screen locked',
   displayOff: 'Paused: display off',
-  batterySaver: 'Paused: battery saver',
+  batterySaver: IS_MAC ? 'Paused: Low Power Mode' : 'Paused: battery saver',
   battery: 'Paused: on battery',
   remoteSession: 'Paused: remote session',
   fullscreen: 'Paused: fullscreen app',

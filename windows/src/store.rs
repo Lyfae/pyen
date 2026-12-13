@@ -62,7 +62,10 @@ pub fn decode(root: Value) -> AppData {
             }
         }
     }
-    if let Some(Value::Object(map)) = root.remove("assignments") {
+    for (key, target) in
+        [("assignments", &mut data.assignments), ("pendingPins", &mut data.pending_pins)]
+    {
+        let Some(Value::Object(map)) = root.remove(key) else { continue };
         let mut assignments = BTreeMap::new();
         for (monitor, value) in map {
             match serde_json::from_value::<Assignment>(value) {
@@ -74,7 +77,7 @@ pub fn decode(root: Value) -> AppData {
                 Err(e) => log(&format!("skipping unreadable assignment for {monitor}: {e}")),
             }
         }
-        data.assignments = assignments;
+        *target = assignments;
     }
     if let Some(v) = root.remove("music") {
         match serde_json::from_value::<Music>(v) {
@@ -156,7 +159,9 @@ mod tests {
         a.file_path = Some("Z:\\not-mounted\\clip.mp4".into());
         a.scaling = Scaling::Fit;
         a.sanitize();
-        data.assignments.insert("mon".into(), a);
+        data.assignments.insert("mon".into(), a.clone());
+        a.monitor_identifier = "37d8832a".into();
+        data.pending_pins.insert("37d8832a".into(), a);
         data.music.volume = 0.0;
 
         save(&path, &data).unwrap();
