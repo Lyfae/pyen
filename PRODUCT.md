@@ -40,7 +40,7 @@ Free, local, no account, no store. Every display is configured independently, an
 ## Brand Commitments
 
 - Name: Lumina; the app surface is Lumina Studio.
-- The existing app icon stays.
+- App icon: Frame Corner, a gold picture-frame corner that is also an L, on the gallery wall green. It replaced the earlier neon "LS" icon in the Rust app (December 2026).
 - The nine accent colour choices stay: Gray, Ocean, Aurora, Blossom, Ember, Sunset, Gold, Forest, Teal.
 - The Windows build should read as the same product as the macOS app: same feature names and the same pick, preview, adjust, apply flow. Layout and visual style are open. (The owner chose both "Mac app parity" and "nothing is sacred"; recorded here as: vocabulary and flow are kept, structure and look are not.)
 
@@ -48,7 +48,7 @@ Free, local, no account, no store. Every display is configured independently, an
 
 - A working Windows build with the full feature set (`windows/`), driven by end-to-end checks.
 - The macOS source and its design tokens (`Sources/Lumina/Views/LuminaDesignSystem.swift`).
-- App icon: `Sources/Lumina/Resources/Icons/LuminaAppIcon.png`.
+- App icon source: `design/logo/a-corner.svg`, with `a-corner-small.svg` for 16 to 32 px and `a-corner-menubar.svg` for the Mac menu bar. The Swift app still ships the earlier icon.
 - No real user wallpapers ship with the repo. Screenshots and demonstrations must use synthetic media and say so.
 - No testimonials, user counts or benchmarks exist; none may be invented.
 
