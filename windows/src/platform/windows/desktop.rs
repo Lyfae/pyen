@@ -19,6 +19,7 @@
 //! rebuild.
 
 use crate::monitors::Rect;
+use tauri::WebviewWindow;
 use windows::core::{w, BOOL};
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::MapWindowPoints;
@@ -43,6 +44,11 @@ pub struct DesktopHost {
 
 fn hwnd(raw: isize) -> HWND {
     HWND(raw as *mut core::ffi::c_void)
+}
+
+/// The native handle `attach` and `position` work on.
+pub fn native_handle(window: &WebviewWindow) -> Result<isize, String> {
+    Ok(window.hwnd().map_err(|e| e.to_string())?.0 as isize)
 }
 
 pub fn is_alive(raw: isize) -> bool {

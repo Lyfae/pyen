@@ -322,7 +322,10 @@ pub fn set_settings(
         let mut data = core.data();
         let changed = data.settings.sync_playback_across_displays
             != settings.sync_playback_across_displays;
+        // Not the UI's to change: clearing it would bring removed items back.
+        let imported = data.settings.has_imported_old_app;
         data.settings = settings;
+        data.settings.has_imported_old_app = imported;
         changed
     };
     core.save();
@@ -373,7 +376,7 @@ pub fn set_autostart(
 ) -> Result<(), String> {
     store::trace("command set_autostart");
     require_ui(&window)?;
-    crate::autostart::set_enabled(enabled)?;
+    crate::shell::set_autostart(enabled)?;
     core.emit_state(&app);
     Ok(())
 }
@@ -537,7 +540,59 @@ pub fn open_studio(app: AppHandle, window: WebviewWindow) -> Result<(), String> 
 pub fn wallpaper_hello(window: WebviewWindow, core: CoreState) -> Result<Option<WallState>, String> {
     store::trace("command wallpaper_hello");
     require_wall(&window)?;
+    // The page is starting over, so videos an earlier load left behind are orphans.
+    #[cfg(target_os = "macos")]
+    on_main(&window, crate::native_video::forget)?;
     Ok(core.wall_state(window.label()))
+}
+
+/// Runs `task` with the window's label on the main thread and waits for the result.
+#[cfg(target_os = "macos")]
+fn on_main<T: Send + 'static>(
+    window: &WebviewWindow,
+    task: impl FnOnce(&str) -> T + Send + 'static,
+) -> Result<T, String> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let label = window.label().to_string();
+    // Runs inline when already on the main thread.
+    window
+        .run_on_main_thread(move || {
+            let _ = tx.send(task(&label));
+        })
+        .map_err(|e| e.to_string())?;
+    rx.recv().map_err(|e| e.to_string())
+}
+
+/// Runs the play requests WebKit refused in the calling page (Low Power Mode blocks
+/// autoplay). The script is fixed; the page supplies nothing.
+#[cfg(target_os = "macos")]
+#[tauri::command]
+pub fn allow_playback(window: WebviewWindow) -> Result<(), String> {
+    window
+        .eval("for (const retry of (window.__luminaRetries || []).splice(0)) retry();")
+        .map_err(|e| e.to_string())
+}
+
+/// Plays a surface's video with AVPlayer instead of the web engine (see `native_video`).
+#[cfg(target_os = "macos")]
+#[tauri::command]
+pub fn native_video(
+    window: WebviewWindow,
+    core: CoreState,
+    op: crate::native_video::Op,
+) -> Result<crate::native_video::Status, String> {
+    use crate::native_video::Op;
+    require_wall(&window)?;
+    if let Op::Load { path, .. } = &op {
+        if !core.is_authorized(path) || MediaType::from_path(Path::new(path)) != MediaType::Video {
+            return Err("not a video the user added".into());
+        }
+    }
+    let target = window.clone();
+    on_main(&window, move |label| {
+        let mtm = objc2::MainThreadMarker::new().ok_or("not on the main thread")?;
+        crate::native_video::run_in(mtm, label, &target, op)
+    })?
 }
 
 /// A surface reports a problem (or `null` once it has recovered).
@@ -582,24 +637,11 @@ pub fn open_external(window: WebviewWindow, target: String) -> Result<(), String
     store::trace("command open_external");
     require_ui(&window)?;
     let url = match target.as_str() {
-        "releases" => windows::core::w!("https://github.com/Lyfae/Lumina/releases/latest"),
-        "repo" => windows::core::w!("https://github.com/Lyfae/Lumina"),
+        "releases" => "https://github.com/Lyfae/Lumina/releases/latest",
+        "repo" => "https://github.com/Lyfae/Lumina",
         _ => return Err("unknown link".into()),
     };
-    let status = unsafe {
-        windows::Win32::UI::Shell::ShellExecuteW(
-            None,
-            windows::core::w!("open"),
-            url,
-            None,
-            None,
-            windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL,
-        )
-    };
-    if status.0 as isize <= 32 {
-        return Err("Could not open the page".into());
-    }
-    Ok(())
+    crate::shell::open_url(url)
 }
 
 #[tauri::command]

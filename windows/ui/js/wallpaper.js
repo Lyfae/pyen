@@ -2,12 +2,16 @@
 // then only reacts to events; it never polls.
 
 import { WallpaperRenderer } from './renderer.js';
+import { requestPlay } from './native-video.js';
 
 const { invoke } = window.__TAURI__.core;
 const { getCurrentWebviewWindow } = window.__TAURI__.webviewWindow;
 const self = getCurrentWebviewWindow();
 
+const isMac = navigator.userAgent.includes('Macintosh');
 const renderer = new WallpaperRenderer(document.getElementById('surface'), {
+  native: isMac ? invoke : null,
+  requestPlay: isMac ? requestPlay(invoke) : null,
   onProblem: (problem) => invoke('wallpaper_report', { problem }).catch(() => {}),
 });
 

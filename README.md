@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Sources/Lumina/Resources/Icons/LuminaAppIcon.png" width="160" height="160" alt="Lumina Studio">
+  <img src="windows/icons/icon.png" width="160" height="160" alt="Lumina Studio">
 </p>
 
 <h1 align="center">Lumina Studio</h1>
@@ -60,13 +60,12 @@ Run `target\release\Lumina.exe`. Lumina appears in the notification area; click 
 3. Add a video, GIF, or image to your library
 4. Click a thumbnail to preview it
 5. Adjust crop, brightness, speed, and effects
-6. Click **Apply to Wallpaper**. On Windows this step is required: a thumbnail click only stages the preview, and nothing reaches the desktop until you Apply.
+6. Click **Apply to Wallpaper**. A thumbnail click only stages the preview; nothing reaches the desktop until you Apply.
 
 **Handy extras**
 
 - **Keep on startup** — restore that wallpaper after reboot  
 - **Music Widget** — floating mini-player with a scrubbable waveform  
-- On Mac: `⌘M` opens Studio, `⌘⇧M` opens the Music Widget, and minimizing Studio can show the widget automatically (toggle in Settings)  
 
 ---
 
@@ -85,16 +84,16 @@ Run `target\release\Lumina.exe`. Lumina appears in the notification area; click 
 - Ambient tracks in the background while you work
 
 **Power-aware**
-- Mac: pauses on Low Power Mode, under thermal pressure, or in a fullscreen app, and warns you if a wallpaper is too heavy for smooth playback
+- Mac: pauses a display that is covered by a zoomed or fullscreen window, and when the Mac is locked, the display sleeps, or Low Power Mode is on. Looping MP4 and MOV wallpapers play in the Mac's own video player to save power
 - Windows: pauses a display that is covered by a maximized or fullscreen app, and when the PC is locked, the display is off, or battery saver is on
 
 ---
 
 ## Mac and Windows
 
-The two apps are separate code bases that share one product design: the same feature names and the same pick, preview, adjust, apply flow. The Mac app is native Swift (`Sources/Lumina`). The Windows app is Rust with a WebView2 interface ([`windows/`](windows/README.md)); its Studio is laid out as a gallery wall, with each display hung as a framed work at its true relative size.
+From 0.6.0 both apps are built from one Rust code base in [`windows/`](windows/README.md) (the folder keeps its original name), with the interface drawn by WebView2 on Windows and WebKit on the Mac. Studio is laid out as a gallery wall, with each display hung as a framed work at its true relative size. The earlier Swift Mac app, up to 0.4.3, is still in `Sources/Lumina`.
 
-A few things differ on Windows today: clicking a library item only stages it in the preview (nothing reaches the desktop until Apply), video formats are limited to what WebView2 can decode (H.264 MP4 and VP9 WebM are tested), and there is no installer or signed release yet. The full list is in the [Windows README](windows/README.md#differences-from-the-macos-app).
+On Windows, video formats are limited to what WebView2 can decode (H.264 MP4 and VP9 WebM are tested), and there is no installer or signed release yet. What differs from the Swift app is listed in the [Rust app's README](windows/README.md#differences-from-the-swift-macos-app).
 
 ---
 

@@ -10,9 +10,10 @@ import {
   selectedMonitor,
 } from './state.js';
 import {
-  applyAppearance, call, clear, confirmDialog, fileName, h, icon, invoke, openMenu, range,
+  IS_MAC, applyAppearance, call, clear, confirmDialog, fileName, h, icon, invoke, mainKey, openMenu, range,
   segmented, tauriEvent, toast, toggle,
 } from './ui.js';
+import { requestPlay } from './native-video.js';
 import { ensureThumbnails, thumbUrl } from './thumbs.js';
 import { openAbout, openOnboarding, openSettings, openSlideshow, checkForUpdates } from './dialogs.js';
 import { mountMusic } from './music.js';
@@ -57,7 +58,10 @@ function buildShell() {
   el.adjust = h('aside.adjust', { 'aria-label': 'Adjust', hidden: true });
   root.append(el.top, el.banner, h('main', h('div.wall-col', el.wall, el.tray), el.adjust));
 
-  renderer = new WallpaperRenderer(el.preview, { preview: true });
+  renderer = new WallpaperRenderer(el.preview, {
+    preview: true,
+    requestPlay: IS_MAC ? requestPlay(invoke) : null,
+  });
   new ResizeObserver(layoutWall).observe(el.wall);
 }
 
@@ -255,7 +259,7 @@ function renderCard(item) {
       onclick: () => chooseMedia(item),
       ondblclick: () => chooseMedia(item, true),
       onkeydown: (e) => {
-        if (e.key === 'Enter' && e.ctrlKey) {
+        if (e.key === 'Enter' && mainKey(e)) {
           e.preventDefault();
           chooseMedia(item, true);
         }
@@ -455,7 +459,7 @@ function renderLabel(monitor, a, staged, selected = false) {
   return h(
     'div.label',
     h('div.label-title', a?.keepOnStartup && media ? icon('pin') : null, h('span.truncate', mediaTitle(a))),
-    h('div.label-line.truncate', `Display ${monitor.index + 1} · ${monitor.name} · ${monitor.bounds.width} × ${monitor.bounds.height}`),
+    h('div.label-line.truncate', `Display ${monitor.index + 1} · ${monitor.name} · ${monitor.pixels[0]} × ${monitor.pixels[1]}`),
     media ? h('div.label-line.truncate', [kind, ...adjustmentSummary(a)].join(' · ')) : null,
     state,
     selected ? h('div.label-actions', { role: 'group', 'aria-label': `Actions for display ${monitor.index + 1}` }, app.cropMode ? cropActions() : labelActions()) : null,
@@ -474,7 +478,7 @@ function labelActions() {
   // where things stand instead of showing a dead button.
   let lead = null;
   if (media && dirty) {
-    lead = h('button.btn.primary.apply', { disabled: applying, onclick: applyDraft, title: 'Apply to Wallpaper (Ctrl+Enter)' },
+    lead = h('button.btn.primary.apply', { disabled: applying, onclick: applyDraft, title: `Apply to Wallpaper (${IS_MAC ? '⌘↩' : 'Ctrl+Enter'})` },
       applying ? h('span.spinner') : icon('check'), applying ? 'Applying…' : 'Apply to Wallpaper');
   } else if (media) {
     lead = h('div.apply-state.ok', { role: 'status' }, icon('check'), 'Up to date');
@@ -891,7 +895,7 @@ const SCALING_HELP = {
 const LOOP_HELP = {
   loop: 'Plays continuously, restarting from the beginning each time it ends.',
   once: 'Plays once all the way through, then the display goes black.',
-  bounce: 'Plays forward, then backward, alternating. Uses more CPU than Loop on Windows.',
+  bounce: 'Plays forward, then backward, alternating. Uses more CPU than Loop.',
 };
 
 function group(title, ...children) {
@@ -1201,7 +1205,7 @@ async function start() {
         renderConfig();
       } else if (app.adjustOpen) toggleAdjust();
     }
-    if (e.key === 'Enter' && e.ctrlKey && isDirty() && !document.querySelector('.scrim')) applyDraft();
+    if (e.key === 'Enter' && mainKey(e) && isDirty() && !document.querySelector('.scrim')) applyDraft();
   });
   // Clicking anywhere else closes the music popover.
   document.addEventListener('mousedown', (e) => {

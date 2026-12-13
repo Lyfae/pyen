@@ -85,6 +85,12 @@ export function icon(name, extraClass = '') {
   return svg;
 }
 
+/// The same interface runs on Windows and macOS; a few words, keys and settings differ.
+export const IS_MAC = /^Mac/.test(globalThis.navigator?.platform || '');
+
+/// The platform's main shortcut key: Command on a Mac, Ctrl elsewhere.
+export const mainKey = (event) => (IS_MAC ? event.metaKey : event.ctrlKey);
+
 export function fileName(path) {
   return String(path || '').split(/[\\/]/).pop() || '';
 }

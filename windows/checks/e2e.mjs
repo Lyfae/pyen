@@ -12,9 +12,9 @@
 // DevTools port. Uses a throwaway profile, so your own library is not touched.
 // It applies wallpapers to your displays while it runs and clears them at the end.
 
+import { sep as BS } from 'node:path';
 import { connect, sleep, targets } from './cdp.mjs';
 
-const BS = String.fromCharCode(92);
 const mediaDir = (process.argv[2] || '').replaceAll('/', BS);
 if (!mediaDir) {
   console.error('usage: node checks/e2e.mjs <media dir from make_media.py>');
@@ -38,7 +38,7 @@ const wantedDisplays = (process.env.LUMINA_TEST_DISPLAYS || '').split(',').map((
 const mons = wantedDisplays.length ? wantedDisplays.map((n) => st.monitors[n - 1]).filter(Boolean) : st.monitors;
 if (!mons.length) { console.error('no matching displays'); process.exit(2); }
 const lib = Object.fromEntries(st.data.library.map((i) => [i.path.split(/[\\/]/).pop(), i.path]));
-await inv('set_settings', { settings: { ...st.data.settings, pauseWhenCovered: 'never' } });
+await inv('set_settings', { settings: { ...st.data.settings, pauseWhenCovered: 'never', pauseOnBatterySaver: false, pauseOnBattery: false } });
 await sleep(800);
 
 const wallProbe = `(() => { const v = document.querySelector('.lr-layer:last-child video'); const stage = document.querySelector('.lr-stage'); const tint = document.querySelector('.lr-tint'); return { layers: document.querySelectorAll('.lr-layer').length, videos: document.querySelectorAll('video').length, imgs: document.querySelectorAll('img').length, canvases: document.querySelectorAll('canvas').length, t: v?.currentTime, paused: v?.paused, rate: v?.playbackRate, loop: v?.loop, muted: v?.muted, vol: v?.volume, dur: v?.duration, stageOpacity: stage.style.opacity, filter: stage.style.filter, tint: tint.style.background, fade: document.querySelector('.lr-fade').style.opacity, frame: document.querySelector('.lr-layer:last-child .lr-frame')?.style.cssText, anim: document.getAnimations().map(a => a.playState).join(',') }; })()`;
@@ -75,7 +75,7 @@ check('backend clamps bad values', clamped.brightness === 0.5 && clamped.playbac
 
 // 5. rejected inputs
 const rejects = async (name, assignment) => { try { await inv('apply_assignment', { assignment }); check(name, false, 'was accepted'); } catch (e) { check(name, true, String(e.message).slice(0, 70)); } };
-await rejects('file outside the library is refused', base(mons[0], 'C:/Windows/win.ini'));
+await rejects('file outside the library is refused', base(mons[0], BS === '/' ? '/etc/hosts' : 'C:/Windows/win.ini'));
 await rejects('unknown display is refused', { monitorIdentifier: 'nope', filePath: lib['clip.webm'] });
 await rejects('video in a slideshow is refused', { monitorIdentifier: mons[0].id, slideshowItems: [lib['clip.webm']] });
 try { await inv('open_external', { target: 'https://evil.example' }); check('arbitrary URL is refused', false); } catch { check('arbitrary URL is refused', true); }
@@ -86,7 +86,7 @@ await sleep(900);
 await inv('set_user_paused', { paused: true }); await inv('set_user_paused', { paused: false }); await sleep(600);
 a = await wall(); await sleep(700); b = await wall();
 check('frozen frame stays frozen through pause/resume', b.paused && a.t === b.t && Math.abs(b.t - 0.5 * b.dur) < 0.2, JSON.stringify({ t: b.t, dur: b.dur }));
-check('look reset to defaults by new assignment', b.tint === 'transparent' && b.stageOpacity === '1' && b.filter === '', JSON.stringify([b.tint, b.stageOpacity, b.filter]));
+check('look reset to defaults by new assignment', ['transparent', 'none'].includes(b.tint) && b.stageOpacity === '1' && b.filter === '', JSON.stringify([b.tint, b.stageOpacity, b.filter]));
 
 // 7. play once ends in black, switching back to loop recovers
 await inv('apply_assignment', { assignment: base(mons[0], lib['clip.webm'], { loopMode: 'once', playbackSpeed: 4, videoFrameTime: 0.8 }) });
@@ -149,7 +149,7 @@ const leftWalls = (await targets()).filter((t) => t.url.includes('wallpaper.html
 check('removing the live file clears the display', !st.data.assignments[mons[0].id] && leftWalls === 0, `surfaces=${leftWalls}`);
 
 // restore settings
-await inv('set_settings', { settings: { ...st.data.settings, pauseWhenCovered: 'maximized' } });
+await inv('set_settings', { settings: { ...st.data.settings, pauseWhenCovered: 'maximized', pauseOnBatterySaver: true } });
 console.log(`\n${pass} passed, ${fail} failed`);
 s.close();
 process.exit(fail ? 1 : 0);

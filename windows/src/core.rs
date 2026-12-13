@@ -131,6 +131,30 @@ impl Core {
         }
     }
 
+    /// Runs once per profile. See `old_app`.
+    #[cfg(target_os = "macos")]
+    pub fn import_old_app(&self) {
+        // A throwaway profile for the checks starts empty unless it asks for this.
+        #[cfg(debug_assertions)]
+        if std::env::var_os("LUMINA_DATA_DIR").is_some() && std::env::var_os("LUMINA_IMPORT").is_none() {
+            return;
+        }
+        if self.data().settings.has_imported_old_app {
+            return;
+        }
+        let monitors = self.rt().monitors.clone();
+        let done = {
+            let mut data = self.data();
+            let done = crate::old_app::merge(&mut data, crate::old_app::read(), &monitors, store::now_secs());
+            data.settings.has_imported_old_app = true;
+            done
+        };
+        if done != Default::default() {
+            store::log(&format!("imported from the earlier app: {done:?}"));
+        }
+        self.save();
+    }
+
     pub fn data(&self) -> MutexGuard<'_, AppData> {
         lock(&self.data)
     }
@@ -203,7 +227,7 @@ impl Core {
             monitors,
             data,
             status: self.status(),
-            autostart: crate::autostart::is_enabled(),
+            autostart: crate::shell::autostart_enabled(),
         }
     }
 
@@ -344,6 +368,8 @@ impl Core {
             }
         }
         for wall in stale {
+            #[cfg(target_os = "macos")]
+            crate::native_video::forget(&wall.label);
             if let Some(window) = app.get_webview_window(&wall.label) {
                 let _ = window.destroy();
             }
@@ -406,7 +432,7 @@ impl Core {
         };
         let label = format!("wall-{generation}");
         store::trace(&format!("create surface {label} for {}", monitor.name));
-        let window = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("wallpaper.html".into()))
+        let builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("wallpaper.html".into()))
             .title("Lumina Wallpaper")
             .decorations(false)
             .shadow(false)
@@ -414,12 +440,14 @@ impl Core {
             .skip_taskbar(true)
             .focused(false)
             .visible(false)
-            .drag_and_drop(false)
             .background_color(tauri::window::Color(0, 0, 0, 255))
-            .additional_browser_args(BROWSER_ARGS)
+            .additional_browser_args(BROWSER_ARGS);
+        #[cfg(windows)]
+        let builder = builder.drag_and_drop(false);
+        let window = builder
             .build()
             .map_err(|e| format!("window creation failed: {e}"))?;
-        let hwnd = window.hwnd().map_err(|e| e.to_string())?.0 as isize;
+        let hwnd = desktop::native_handle(&window)?;
         if let Err(e) = desktop::attach(hwnd, host, monitor.bounds) {
             let _ = window.destroy();
             return Err(e);

@@ -1,11 +1,12 @@
-# Lumina for Windows
+# Lumina for Windows and macOS
 
-The Windows build of Lumina Studio: video, GIF, image and slideshow wallpapers on every
+The Rust build of Lumina Studio (the folder keeps its original name): video, GIF, image and slideshow wallpapers on every
 display, behind your desktop icons, with ambient music and playback that pauses itself
 when nobody can see it.
 
-The macOS app in `Sources/Lumina` is untouched. This folder is a separate code base
-that follows the same product design and data model.
+It started as the Windows app and now also builds for macOS, where it is meant to
+replace the older Swift app in `Sources/Lumina`. Everything is shared except the
+files in `src/platform/<system>`.
 
 ## Requirements
 
@@ -15,7 +16,7 @@ that follows the same product design and data model.
 - WebView2 runtime (preinstalled on Windows 11)
 - To build: Rust 1.87+ with the MSVC toolchain. No Node, no .NET.
 
-## Build and run
+## Build and run on Windows
 
 ```powershell
 cd windows
@@ -31,6 +32,52 @@ then `cargo tauri build`. That writes an NSIS installer under `target\release\bu
 
 Lumina lives in the notification area (system tray). Left-click the icon for Studio;
 right-click for Music Widget, Pause Wallpapers and Quit.
+
+## Build and run on macOS
+
+Needs macOS 15 or later, Rust 1.87+ and the Xcode Command Line Tools.
+
+```bash
+cd windows
+cargo run                          # debug build
+npx @tauri-apps/cli@2 build        # Lumina.app and a DMG in target/release/bundle
+```
+
+`tauri.macos.conf.json` holds the Mac version number and bundle settings. The build is
+ad-hoc signed, so a downloaded copy has to be allowed in System Settings > Privacy &
+Security until it is signed with a Developer ID and notarized.
+
+What differs on macOS:
+
+| Piece | macOS |
+|---|---|
+| Desktop layer | A borderless window at the desktop window level, on every Space. No shell window to find or repair. |
+| System watcher | Lock, display sleep, wake and display changes arrive as notifications. Window coverage is sampled once a second and needs no screen recording permission. |
+| Power saving | Follows Low Power Mode. There is no remote-session setting. |
+| Launch at sign-in | A LaunchAgent in `~/Library/LaunchAgents`. |
+| Video | Looping MP4, MOV and M4V files play in AVPlayer (`src/platform/macos/native_video.rs`), drawn above the page. WebM, colour effects, bounce, play once, loop fade and frozen frames use the web engine, as on Windows. Switching between the two keeps the position. |
+| Formats | Decoded by AVFoundation or WebKit. Tested: H.264 MP4, HEVC MOV, VP9 WebM, GIF, HEIC, TIFF. MKV is refused. |
+| Data | `~/Library/Application Support/com.lyfae.lumina`. On first launch the library, music and pinned wallpapers of the Swift app are copied over (`src/platform/macos/old_app.rs`); its settings are not, and its own data is only read. |
+| Protected folders | macOS asks before Lumina may read Desktop, Documents, Downloads or external drives. |
+
+Tested on one Mac (Apple Silicon, macOS 27, built-in display): the checks below, pause
+and resume behind zoomed and fullscreen-size windows, and restoring a kept wallpaper at launch.
+Low Power Mode paused the wallpaper when the Mac was unplugged.
+Not exercised: more than one display, plugging displays in and out, lock, sleep, a real fullscreen Space, and an actual sign-in.
+
+### Video power use on macOS
+
+CPU of every Lumina process together, in percent of one core, on an M4 Pro (average of
+three 24-second runs each, December 2026):
+
+| Clip | Web engine | AVPlayer |
+|---|---|---|
+| 4K 30 fps HEVC | 10.6% | 4.7% |
+| 1080p 30 fps H.264 | 9.0% | 4.0% |
+
+Rules that keep it low: nothing is layered over the video unless brightness needs it, a
+muted file's sound is not decoded, the 50 ms playhead timer runs only for effects that
+need it, and AVPlayer may not keep the display awake.
 
 ## How it works
 
@@ -49,12 +96,12 @@ right-click for Music Widget, Pause Wallpapers and Quit.
 Data lives in `%APPDATA%\com.lyfae.lumina\state.json`; the thumbnail cache is in
 `%LOCALAPPDATA%\com.lyfae.lumina\thumbs`.
 
-## Differences from the macOS app
+## Differences from the Swift macOS app
 
 Deliberate:
 
 - **Preview first, for real.** Clicking a library item stages it in the preview.
-  Nothing reaches the desktop until Apply (or a double-click). On macOS a click applies
+  Nothing reaches the desktop until Apply (or a double-click). In the Swift app a click applies
   immediately.
 - **Pause when covered.** Windows has no "fullscreen space", so Lumina pauses a display
   when a maximized or fullscreen window covers it. Configurable: never, fullscreen
@@ -130,7 +177,7 @@ To re-run Impeccable's rendered-page detector: start a debug build, then
 ## Checks
 
 ```powershell
-cargo test                     # storage, model, policy (15 tests)
+cargo test                     # storage, model, policy, platform
 node checks/logic.mjs          # crop maths, layout, version compare, accent contrast (10 checks)
 ```
 
@@ -148,6 +195,12 @@ Debug builds open a local DevTools port (127.0.0.1:9223) for these checks. Relea
 builds do not. In a debug build, `LUMINA_STUDIO_POS="x,y"` places the Studio window
 (physical pixels). In any build, `LUMINA_TRACE=1` prints commands, surface changes and
 system events to stderr.
+
+`node checks/native-video.mjs` (macOS, needs ffmpeg, 26 checks) shows the same clip through
+AVPlayer and the web engine, compares the pictures, and tests switching between them.
+
+On macOS the same checks run with `LUMINA_DATA_DIR=<dir> cargo run`. WebKit has no
+DevTools port, so debug builds serve a small stand-in (`src/debug_bridge.rs`).
 
 ## Security notes
 

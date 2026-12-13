@@ -9,9 +9,17 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
 
+// What the system webview can decode: WebView2 on Windows, WebKit on macOS.
+#[cfg(not(target_os = "macos"))]
 pub const VIDEO_EXTENSIONS: &[&str] = &["mp4", "m4v", "mov", "webm", "mkv"];
+#[cfg(target_os = "macos")]
+pub const VIDEO_EXTENSIONS: &[&str] = &["mp4", "m4v", "mov", "webm"];
 pub const ANIMATED_EXTENSIONS: &[&str] = &["gif"];
+#[cfg(not(target_os = "macos"))]
 pub const IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "bmp", "webp", "avif"];
+#[cfg(target_os = "macos")]
+pub const IMAGE_EXTENSIONS: &[&str] =
+    &["png", "jpg", "jpeg", "bmp", "webp", "avif", "heic", "heif", "tif", "tiff"];
 pub const AUDIO_EXTENSIONS: &[&str] = &["mp3", "m4a", "aac", "wav", "flac", "ogg", "opus"];
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -288,6 +296,8 @@ pub struct Settings {
     pub pause_on_remote_session: bool,
     pub has_shown_onboarding: bool,
     pub last_shown_changelog_version: String,
+    /// macOS: the earlier Swift app's library has been brought over.
+    pub has_imported_old_app: bool,
     /// Presentation preferences owned by the UI (theme, accent, scale).
     pub ui: serde_json::Map<String, serde_json::Value>,
 }
@@ -303,6 +313,7 @@ impl Default for Settings {
             pause_on_remote_session: true,
             has_shown_onboarding: false,
             last_shown_changelog_version: String::new(),
+            has_imported_old_app: false,
             ui: serde_json::Map::new(),
         }
     }
