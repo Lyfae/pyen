@@ -166,8 +166,7 @@ Not available yet:
 
 Tested on the one development machine (Windows 11 build 26300, two displays):
 
-- Everything in the Checks section below. For 0.6.0 (the shared Windows and macOS
-  code), `cargo test` (17), `logic.mjs` (10), `e2e.mjs` (25) and `ui-flows.mjs` (39) passed
+- Everything in the Checks section below. For 0.6.1, `cargo test` (17), `logic.mjs` (10), `e2e.mjs` (25) and `ui-flows.mjs` (39) passed
   with the test wallpapers kept on one display, so the two-display sync checks were
   skipped.
 - A release build started with no Studio window restores a kept wallpaper and plays it.
@@ -182,9 +181,9 @@ and resolution changes, lock, display-off, battery saver, sleep/resume, the tray
 and real drag-and-drop onto Studio. Resuming after the covering window is restored was
 not observed on the desktop. Desktop icons
 were hidden on the test machine, so "behind the icons" was verified by capturing the
-desktop layer, not by seeing icons on top. The 0.6.0 installer
-was installed, played a 4K wallpaper and was uninstalled on this machine only. It is not
-code-signed.
+desktop layer, not by seeing icons on top. The 0.6.1 installer
+was run over 0.6.0, kept the library, played a 4K wallpaper and was uninstalled, on this
+machine only. It is not code-signed.
 
 ## Design
 

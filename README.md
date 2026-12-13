@@ -16,9 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lyfae/Lumina/releases/latest"><strong>Download for Mac →</strong></a>
-  &nbsp;·&nbsp;
-  <a href="windows/README.md"><strong>Build for Windows →</strong></a>
+  <a href="https://github.com/Lyfae/Lumina/releases/latest"><strong>Download for Mac or Windows →</strong></a>
 </p>
 
 ---
@@ -41,7 +39,12 @@ No subscription. No account. Just your wallpapers.
 
 ### Windows
 
-There is no Windows download yet; it is built from source. You need Windows 11 and [Rust](https://rustup.rs) 1.87 or later with the MSVC toolchain.
+1. Download **[Lumina from Releases](https://github.com/Lyfae/Lumina/releases/latest)** (`Lumina_x.y.z_x64-setup.exe`) and run it
+2. Open **Lumina** from the Start menu. It appears in the notification area; click its icon to open Studio
+
+**First launch tip:** the installer is not code-signed, so Windows SmartScreen may warn you. Click **More info → Run anyway**.
+
+To build it yourself you need Windows 11 and [Rust](https://rustup.rs) 1.87 or later with the MSVC toolchain:
 
 ```powershell
 git clone https://github.com/Lyfae/Lumina.git
@@ -49,7 +52,7 @@ cd Lumina\windows
 cargo build --release
 ```
 
-Run `target\release\Lumina.exe`. Lumina appears in the notification area; click its icon to open Studio. Details, limits and what has been tested are in the [Windows README](windows/README.md).
+Then run `target\release\Lumina.exe`. Details, limits and what has been tested are in the [Windows README](windows/README.md).
 
 ---
 
@@ -93,7 +96,7 @@ Run `target\release\Lumina.exe`. Lumina appears in the notification area; click 
 
 From 0.6.0 both apps are built from one Rust code base in [`windows/`](windows/README.md) (the folder keeps its original name), with the interface drawn by WebView2 on Windows and WebKit on the Mac. Studio is laid out as a gallery wall, with each display hung as a framed work at its true relative size. The earlier Swift Mac app, up to 0.4.3, is still in `Sources/Lumina`.
 
-On Windows, video formats are limited to what WebView2 can decode (H.264 MP4 and VP9 WebM are tested), and there is no installer or signed release yet. What differs from the Swift app is listed in the [Rust app's README](windows/README.md#differences-from-the-swift-macos-app).
+On Windows, video formats are limited to what WebView2 can decode (H.264 MP4 and VP9 WebM are tested), and the installer is not code-signed yet. What differs from the Swift app is listed in the [Rust app's README](windows/README.md#differences-from-the-swift-macos-app).
 
 ---
 

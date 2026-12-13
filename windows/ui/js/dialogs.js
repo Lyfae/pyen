@@ -8,10 +8,12 @@ import {
 import { ensureThumbnails, offThumbnails, thumbUrl } from './thumbs.js';
 
 const CHANGELOG = [
-  ...(IS_MAC ? [['0.6.1', [
+  IS_MAC ? ['0.6.1', [
     'A zoomed window is no longer mistaken for a fullscreen one on some displays.',
     'When the earlier app\'s library is brought over, a wallpaper kept for a display that is unplugged waits for that display.',
-  ]]] : []),
+  ]] : ['0.6.1', [
+    'Pausing and resuming quickly can no longer leave a playing wallpaper short of memory.',
+  ]],
   IS_MAC ? ['0.6.0', [
     'A new Lumina Studio: each display hangs on a gallery wall, with your Library along the bottom.',
     'Clicking a library item only stages it. Nothing reaches the desktop until you Apply.',
