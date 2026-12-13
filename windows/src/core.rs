@@ -277,6 +277,9 @@ impl Core {
             any
         };
         for (label, playback) in changed {
+            if let Some(window) = app.get_webview_window(&label) {
+                desktop::set_idle(&window, playback.paused);
+            }
             let _ = app.emit_to(label.as_str(), "wallpaper:playback", playback);
         }
         if any_change {
@@ -393,6 +396,14 @@ impl Core {
                     }
                     None => match self.create_wall(app, host, monitor) {
                         Ok(wall) => {
+                            // A surface born paused (behind a maximized app, say) gets no
+                            // playback change to react to, so set its memory target now.
+                            let paused = self.rt().playback.get(&monitor.id).is_some_and(|p| p.paused);
+                            if paused {
+                                if let Some(window) = app.get_webview_window(&wall.label) {
+                                    desktop::set_idle(&window, true);
+                                }
+                            }
                             self.rt().walls.insert(monitor.id.clone(), wall);
                             // Covers a surface that asked for its state before it was registered.
                             self.push_wall_state(app, &monitor.id);

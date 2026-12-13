@@ -79,13 +79,37 @@ Rules that keep it low: nothing is layered over the video unless brightness need
 muted file's sound is not decoded, the 50 ms playhead timer runs only for effects that
 need it, and AVPlayer may not keep the display awake.
 
+### Video power use on Windows
+
+Every Lumina process together (the app and its WebView2 processes), in percent of one
+core, on an RTX 4090 desktop with Windows 11 build 26300, one video wallpaper on a
+3840×2160 display, Studio closed (average of three 20-second runs each, December 2026):
+
+| Clip (VP9 WebM, 30 fps) | CPU before 0.6.0 changes | CPU in 0.6.0 | GPU in 0.6.0 |
+|---|---|---|---|
+| 1080p | 6.8% | 6.7% | 4.8% (decode 4.1%) |
+| 4K | 7.9% | 7.5% | 11.7% (decode 10.3%) |
+
+The shared changes (no playhead timer for a plain loop, no brightness layer at zero)
+make no measurable difference here, the same as on the Mac. Removing the `contain`,
+`overflow` and `opacity` layers around the video was tried and saved about 0.4% of a
+core, within run-to-run noise, so `renderer.css` is unchanged. A paused wallpaper uses
+no measurable CPU. WebView2 reports hardware overlays as supported (NV12 with
+scaling), but whether the wallpaper actually gets one has not been checked with
+PresentMon.
+
+What does help on Windows is memory. A paused surface asks WebView2 for its low
+memory target (`desktop::set_idle`). With a 4K wallpaper paused and Studio closed, Lumina
+went from about 640 MB to 65 MB working set (private bytes 494 MB to 329 MB), and
+playback resumed normally.
+
 ## How it works
 
 | Piece | Where | What it does |
 |---|---|---|
-| Desktop layer | `src/desktop.rs` | Finds Explorer's `WorkerW` window and parents one borderless surface per display into it, so wallpapers sit behind icons and app windows. Handles both the Windows 11 24H2+ layout and the older one. |
+| Desktop layer | `src/platform/windows/desktop.rs` | Finds Explorer's `WorkerW` window and parents one borderless surface per display into it, so wallpapers sit behind icons and app windows. Handles both the Windows 11 24H2+ layout and the older one. |
 | Surfaces | `src/core.rs` | Creates, moves and destroys surfaces to match assignments and monitors. Recreates a surface that disappears (tested by closing one from outside and by restarting Explorer: the wallpaper was back and playing within about two seconds). A display with no wallpaper has no surface and costs nothing. |
-| System watcher | `src/system.rs` | One hidden window that receives lock, display-power, sleep/resume, display-change and shell-restart notifications, and samples once a second which displays are covered by a maximized or fullscreen app. |
+| System watcher | `src/platform/windows/system.rs` | One hidden window that receives lock, display-power, sleep/resume, display-change and shell-restart notifications, and samples once a second which displays are covered by a maximized or fullscreen app. |
 | Playback policy | `src/policy.rs` | Pure function: settings + system state -> play or pause, per display, with a reason shown in Studio. |
 | Storage | `src/store.rs`, `src/model.rs` | One JSON file, written atomically with a backup. Tolerant load, record by record. |
 | Commands | `src/commands.rs` | The only calls the UI can make. Every one validates its input. |
@@ -133,7 +157,10 @@ Not available yet:
 
 Tested on the one development machine (Windows 11 build 26300, two displays):
 
-- Everything in the Checks section below.
+- Everything in the Checks section below. For 0.6.0 (the shared Windows and macOS
+  code), `cargo test` (15), `logic.mjs` (10), `e2e.mjs` (25) and `ui-flows.mjs` (39) passed
+  with the test wallpapers kept on one display, so the two-display sync checks were
+  skipped.
 - A release build started with no Studio window restores a kept wallpaper and plays it.
 - A display pauses while a maximized window covers it.
 - Restarting Explorer: the wallpaper surface was rebuilt and playing within about two
