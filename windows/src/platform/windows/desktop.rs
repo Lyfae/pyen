@@ -160,8 +160,8 @@ pub fn position(window: isize, host: DesktopHost, bounds: Rect) -> Result<(), St
 }
 
 /// Tells WebView2 whether anyone is watching a surface. A paused surface asks for the
-/// low memory target, which hands back about 100 MB for a 4K video (measured on build
-/// 26300); playing asks for normal again. Playback itself is paused by the page.
+/// low memory target and playing asks for normal again; playback itself is paused by
+/// the page. Measured gains are in the README ("Video power use on Windows").
 pub fn set_idle(window: &WebviewWindow, idle: bool) {
     use webview2_com::Microsoft::Web::WebView2::Win32::{
         ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,

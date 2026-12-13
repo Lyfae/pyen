@@ -21,7 +21,7 @@ const CHANGELOG = [
     'Lumina Studio comes to Windows: video, GIF, image and slideshow wallpapers on every display, behind your desktop icons.',
     'Clicking a library item only stages it. Nothing reaches the desktop until you Apply.',
     'Pauses automatically behind maximized or fullscreen apps, on lock, when the display is off, and in battery saver.',
-    'A paused wallpaper gives its memory back to Windows: about 570 MB less for a 4K video.',
+    'A paused wallpaper gives most of its memory back to Windows.',
     'A new app icon: a gold frame corner that is also an L.',
     'The preview is drawn by the same renderer as the desktop, so what you stage is what you get.',
     'Wallpapers on a drive that is unplugged stay in your library and return with the drive.',

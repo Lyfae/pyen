@@ -91,17 +91,26 @@ core, on an RTX 4090 desktop with Windows 11 build 26300, one video wallpaper on
 | 4K | 7.9% | 7.5% | 11.7% (decode 10.3%) |
 
 The shared changes (no playhead timer for a plain loop, no brightness layer at zero)
-make no measurable difference here, the same as on the Mac. Removing the `contain`,
-`overflow` and `opacity` layers around the video was tried and saved about 0.4% of a
-core, within run-to-run noise, so `renderer.css` is unchanged. A paused wallpaper uses
+make no measurable difference here, the same as on the Mac. Turning off `contain` and
+`overflow` around the video and the layer's opacity transition was tried and saved about
+0.4% of a core, within run-to-run noise, so `renderer.css` is unchanged. A paused wallpaper uses
 no measurable CPU. WebView2 reports hardware overlays as supported (NV12 with
 scaling), but whether the wallpaper actually gets one has not been checked with
 PresentMon.
 
 What does help on Windows is memory. A paused surface asks WebView2 for its low
-memory target (`desktop::set_idle`). With a 4K wallpaper paused and Studio closed, Lumina
-went from about 640 MB to 65 MB working set (private bytes 494 MB to 329 MB), and
-playback resumed normally.
+memory target (`desktop::set_idle`). Debug builds, one 4K wallpaper paused by the user:
+
+| Paused for 35–60 s | Before | With `set_idle` |
+|---|---|---|
+| Studio closed (two runs) | 640 MB working set, 494 MB private | 65 MB working set, 329 MB private |
+| Studio closed, music widget playing | 762 MB working set, 596 MB private | 636 MB working set, 592 MB private |
+
+With the widget open the gain is smaller, because the browser processes it shares stay
+at the normal target. Resuming took under 10 ms with and without it, no frames were
+dropped, CPU afterwards was the same, and music in the widget played on without a
+stall through a 60 s pause. Not measured: a release build, and one display paused while
+another plays.
 
 ## How it works
 
