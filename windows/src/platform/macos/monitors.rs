@@ -37,6 +37,7 @@ pub fn enumerate() -> Vec<MonitorInfo> {
     dispatch2::run_on_main(|mtm| {
         let main = CGMainDisplayID();
         let primary_height = CGDisplayBounds(main).size.height;
+        let separate_spaces = NSScreen::screensHaveSeparateSpaces(mtm);
         let mut monitors = Vec::new();
         for screen in NSScreen::screens(mtm).iter() {
             let Some(display) = screen
@@ -66,6 +67,8 @@ pub fn enumerate() -> Vec<MonitorInfo> {
                     (bounds.width as f64 * scale).round() as i32,
                     (bounds.height as f64 * scale).round() as i32,
                 ),
+                has_notch: screen.safeAreaInsets().top > 0.0,
+                own_menu_bar: separate_spaces || display == main,
             });
         }
         finalize(monitors)

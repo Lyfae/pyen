@@ -73,7 +73,7 @@ pub fn position(window: isize, _host: DesktopHost, bounds: Rect) -> Result<(), S
 
 /// Windows hands a paused surface's memory back to the system here. WebKit has no
 /// equivalent setting, so nothing to do.
-pub fn set_idle(_window: &WebviewWindow, _idle: bool) {}
+pub fn set_idle(_window: &WebviewWindow, _idle: impl FnOnce() -> bool + Send + 'static) {}
 
 pub fn is_attached(window: isize, _host: DesktopHost) -> bool {
     is_alive(window)

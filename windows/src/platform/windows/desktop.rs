@@ -162,7 +162,10 @@ pub fn position(window: isize, host: DesktopHost, bounds: Rect) -> Result<(), St
 /// Tells WebView2 whether anyone is watching a surface. A paused surface asks for the
 /// low memory target and playing asks for normal again; playback itself is paused by
 /// the page. Measured gains are in the README ("Video power use on Windows").
-pub fn set_idle(window: &WebviewWindow, idle: bool) {
+///
+/// `idle` is asked on the main thread, just before the target is set. Calls come from
+/// several threads and can run out of order, so a value decided earlier could be stale.
+pub fn set_idle(window: &WebviewWindow, idle: impl FnOnce() -> bool + Send + 'static) {
     use webview2_com::Microsoft::Web::WebView2::Win32::{
         ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
         COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
@@ -172,7 +175,7 @@ pub fn set_idle(window: &WebviewWindow, idle: bool) {
         // Runtimes older than 1.0.1661 lack this interface; they just keep their memory.
         let Ok(core) = webview.controller().CoreWebView2() else { return };
         let Ok(core) = core.cast::<ICoreWebView2_19>() else { return };
-        let level = if idle {
+        let level = if idle() {
             COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
         } else {
             COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL

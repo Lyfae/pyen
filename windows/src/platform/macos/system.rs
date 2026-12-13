@@ -242,19 +242,23 @@ fn sample_covers(monitors: &[MonitorInfo]) -> BTreeMap<String, Cover> {
 fn find_covers(monitors: &[MonitorInfo], windows: &[OnScreen]) -> BTreeMap<String, Cover> {
     let mut found = BTreeMap::new();
     for monitor in monitors {
-        // On a display with a camera notch a fullscreen window stops below the notch, so
-        // it has the same size as a zoomed one. The missing menu bar tells them apart.
+        // A fullscreen window fills the display, except below a camera notch, where it has
+        // the same size as a zoomed one. There the missing menu bar tells them apart. A
+        // display without a menu bar of its own goes by the main display's: the two
+        // share one space, so fullscreen on either hides it.
         let has_menu_bar = windows.iter().any(|w| {
             w.layer == MENU_BAR_LAYER
-                && w.bounds.width == monitor.bounds.width
-                && w.bounds.x == monitor.bounds.x
-                && w.bounds.y == monitor.bounds.y
+                && (!monitor.own_menu_bar
+                    || (w.bounds.width == monitor.bounds.width
+                        && w.bounds.x == monitor.bounds.x
+                        && w.bounds.y == monitor.bounds.y))
         });
+        let below_notch = monitor.has_notch && !has_menu_bar;
         let cover = windows.iter().filter(|w| w.layer == 0).find_map(|w| {
             let kind = if w.bounds.contains(&monitor.bounds, 1) {
                 CoverKind::Fullscreen
             } else if w.bounds.contains(&monitor.work_area, 2) {
-                if has_menu_bar { CoverKind::Maximized } else { CoverKind::Fullscreen }
+                if below_notch { CoverKind::Fullscreen } else { CoverKind::Maximized }
             } else {
                 return None;
             };
@@ -285,6 +289,8 @@ mod tests {
             work_area: USABLE,
             scale: 2.0,
             pixels: (3024, 1964),
+            has_notch: true,
+            own_menu_bar: true,
         }
     }
 
@@ -302,6 +308,24 @@ mod tests {
         assert_eq!(kind(&[menu_bar(), window(0, USABLE)]), Some(CoverKind::Maximized));
         assert_eq!(kind(&[window(0, USABLE)]), Some(CoverKind::Fullscreen), "below the notch");
         assert_eq!(kind(&[window(0, SCREEN)]), Some(CoverKind::Fullscreen));
+    }
+
+    #[test]
+    fn zoomed_is_not_fullscreen_without_a_menu_bar_of_its_own() {
+        let on = |m: MonitorInfo, windows: &[OnScreen]| {
+            find_covers(&[m], windows).get("m1").map(|c| c.kind)
+        };
+        // An external display: a fullscreen window would fill it.
+        let external = || MonitorInfo { has_notch: false, ..monitor() };
+        assert_eq!(on(external(), &[window(0, USABLE)]), Some(CoverKind::Maximized));
+        assert_eq!(on(external(), &[window(0, SCREEN)]), Some(CoverKind::Fullscreen));
+        // A notched display beside the main one, with one space across both.
+        let shared = || MonitorInfo { own_menu_bar: false, ..monitor() };
+        let main_bar = || window(MENU_BAR_LAYER, Rect { x: 1512, y: 0, width: 2560, height: 25 });
+        assert_eq!(on(shared(), &[main_bar(), window(0, USABLE)]), Some(CoverKind::Maximized));
+        assert_eq!(on(shared(), &[window(0, USABLE)]), Some(CoverKind::Fullscreen));
+        // With separate spaces, another display's menu bar says nothing about this one.
+        assert_eq!(on(monitor(), &[main_bar(), window(0, USABLE)]), Some(CoverKind::Fullscreen));
     }
 
     #[test]

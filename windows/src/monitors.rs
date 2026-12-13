@@ -53,6 +53,15 @@ pub struct MonitorInfo {
     pub scale: f64,
     /// Native resolution, for display in the UI.
     pub pixels: (i32, i32),
+    /// The display has a camera notch, which fullscreen windows stay below.
+    #[cfg(target_os = "macos")]
+    #[serde(skip)]
+    pub has_notch: bool,
+    /// The display shows a menu bar of its own. Without "Displays have separate Spaces"
+    /// only the main one does.
+    #[cfg(target_os = "macos")]
+    #[serde(skip)]
+    pub own_menu_bar: bool,
 }
 
 /// Puts displays in a predictable order, numbers them, and makes names and ids usable.

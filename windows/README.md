@@ -167,7 +167,7 @@ Not available yet:
 Tested on the one development machine (Windows 11 build 26300, two displays):
 
 - Everything in the Checks section below. For 0.6.0 (the shared Windows and macOS
-  code), `cargo test` (15), `logic.mjs` (10), `e2e.mjs` (25) and `ui-flows.mjs` (39) passed
+  code), `cargo test` (17), `logic.mjs` (10), `e2e.mjs` (25) and `ui-flows.mjs` (39) passed
   with the test wallpapers kept on one display, so the two-display sync checks were
   skipped.
 - A release build started with no Studio window restores a kept wallpaper and plays it.

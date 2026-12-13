@@ -110,20 +110,17 @@ pub fn merge(data: &mut AppData, old: Vec<OldData>, monitors: &[MonitorInfo], no
         done.wallpapers += found.len();
 
         for (display, record) in source.assignments {
-            if let Some(assignment) = pinned(record) {
-                // Only a connected display's full identifier is known.
+            if let Some(mut assignment) = pinned(record) {
+                // Only a connected display's full identifier is known, so every pin waits
+                // under the part the old app saved until its display is there.
                 let tail = display.rsplit('-').next().unwrap_or_default().to_lowercase();
-                let monitor = monitors
-                    .iter()
-                    .find(|m| tail.len() == 8 && m.id.to_lowercase().starts_with(&tail));
-                if let Some(monitor) = monitor.filter(|m| !data.assignments.contains_key(&m.id)) {
-                    let mut assignment = assignment;
-                    assignment.monitor_identifier = monitor.id.clone();
-                    data.assignments.insert(monitor.id.clone(), assignment);
-                    done.pinned += 1;
+                if tail.len() == 8 {
+                    assignment.monitor_identifier = tail.clone();
+                    data.pending_pins.entry(tail).or_insert(assignment);
                 }
             }
         }
+        done.pinned += data.claim_pending_pins(monitors).len();
 
         let before = data.music.tracks.len();
         // The track that was loaded is not always in the old playlist.
@@ -348,6 +345,11 @@ mod tests {
         assert_eq!((first.audio_volume, first.media_type), (0.0, MediaType::Video));
         let second = &data.assignments["AAAAAAAA-1"];
         assert_eq!((second.slideshow_items.len(), second.file_path.is_none()), (2, true));
+
+        // The display that was not connected gets its wallpaper when it is.
+        assert_eq!(data.pending_pins.keys().collect::<Vec<_>>(), ["cccccccc"]);
+        assert_eq!(data.claim_pending_pins(&[monitor("CCCCCCCC-1")]), ["CCCCCCCC-1"]);
+        assert_eq!(data.assignments["CCCCCCCC-1"].file_path.as_deref(), Some(p[0].as_str()));
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

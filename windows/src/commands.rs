@@ -159,24 +159,11 @@ pub fn remove_media(
 ) -> Result<(), String> {
     store::trace("command remove_media");
     require_ui(&window)?;
-    let mut touched: Vec<String> = Vec::new();
-    {
+    let touched = {
         let mut data = core.data();
         data.library.retain(|i| !i.path.eq_ignore_ascii_case(&path));
-        // Any display showing this file loses it; slideshows just lose the one image.
-        for (monitor, a) in data.assignments.iter_mut() {
-            let before = (a.file_path.clone(), a.slideshow_items.len());
-            if a.file_path.as_deref().is_some_and(|p| p.eq_ignore_ascii_case(&path)) {
-                a.file_path = None;
-                a.sanitize();
-            }
-            a.slideshow_items.retain(|p| !p.eq_ignore_ascii_case(&path));
-            if before != (a.file_path.clone(), a.slideshow_items.len()) {
-                touched.push(monitor.clone());
-            }
-        }
-        data.assignments.retain(|_, a| a.has_media());
-    }
+        data.remove_from_displays(&path)
+    };
     core.save();
     for monitor in &touched {
         core.push_wall_state(&app, monitor);

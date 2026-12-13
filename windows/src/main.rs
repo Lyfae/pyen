@@ -313,6 +313,7 @@ fn main() {
             core.rt().monitors = monitors::enumerate();
             #[cfg(target_os = "macos")]
             core.import_old_app();
+            core.claim_pending_pins(&handle);
             core.authorize_persisted(&handle);
             app.manage(core.clone());
             build_tray(app)?;
