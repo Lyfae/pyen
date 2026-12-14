@@ -32,9 +32,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Name
 
-- The product is being renamed from Lumina to Murux (Latin murus, wall, and lux, light). The site is at murux.app.
-- The app, its installers and the GitHub repo are still called Lumina. Until a Murux release ships, the first-launch steps and the note above the downloads say so. Remove that note, and fix the steps and links, with that release.
+- The product is being renamed from Lumina to Pyen (short for Pye Engine, after the owner's PyeGuy name). The site is meant for pyen.app.
+- The app, its installers and the GitHub repo are still called Lumina. Until a Pyen release ships, the first-launch steps and the note above the downloads say so. Remove that note, and fix the steps and links, with that release.
 
 ## Unresolved
 
-- Hosting is Vercel, serving `docs/` through `vercel.json`. The domain is bought; no project exists yet.
+- Hosting is Vercel, serving `docs/` through `vercel.json`. The domain is bought; no Vercel project exists yet.
