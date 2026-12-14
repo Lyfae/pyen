@@ -260,6 +260,11 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
 }
 
 fn main() {
+    // Before the single-instance check, which the old app would win.
+    #[cfg(target_os = "macos")]
+    if !cfg!(debug_assertions) {
+        shell::quit_old_app();
+    }
     let autostarted = std::env::args().any(|a| a == shell::AUTOSTART_FLAG);
 
     let app = tauri::Builder::default()

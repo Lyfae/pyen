@@ -47,6 +47,39 @@ pub fn autostart_enabled() -> bool {
     agent_path().is_some_and(|p| p.is_file())
 }
 
+/// Closes a running copy of the app from before it was renamed. Both have the same bundle
+/// identifier, so otherwise opening Pyen would only bring the old one forward. It saves
+/// every change as it is made, so nothing is lost.
+pub fn quit_old_app() {
+    use objc2_app_kit::NSRunningApplication;
+    use objc2_foundation::NSString;
+    use std::time::{Duration, Instant};
+    extern "C" {
+        fn kill(pid: i32, signal: i32) -> i32;
+    }
+    const SIGTERM: i32 = 15;
+    const SIGKILL: i32 = 9;
+    let id = NSString::from_str("com.lyfae.lumina");
+    for app in NSRunningApplication::runningApplicationsWithBundleIdentifier(&id).iter() {
+        let name = app.executableURL().and_then(|u| u.lastPathComponent());
+        let pid = app.processIdentifier();
+        if pid <= 0 || name.is_none_or(|n| n.to_string() != "Lumina") {
+            continue;
+        }
+        for signal in [SIGTERM, SIGKILL] {
+            // SAFETY: plain system calls; signal 0 only asks whether the process exists.
+            unsafe { kill(pid, signal) };
+            let since = Instant::now();
+            while unsafe { kill(pid, 0) } == 0 && since.elapsed() < Duration::from_secs(3) {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            if unsafe { kill(pid, 0) } != 0 {
+                break;
+            }
+        }
+    }
+}
+
 /// True for a sign-in entry that starts the app under its old name, Lumina.
 fn starts_old_app(plist: &str) -> bool {
     plist.contains("/Contents/MacOS/Lumina</string>")
