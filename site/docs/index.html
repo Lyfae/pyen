@@ -36,6 +36,7 @@
     <a href="#screens">Screens</a>
     <a href="#apply">Apply</a>
     <a href="#pauses">Pauses</a>
+    <a href="#resources">Resources</a>
     <a href="#studio">Studio</a>
     <a href="#get">Get it</a>
     <a href="https://github.com/Lyfae/Lumina">GitHub</a>
@@ -57,41 +58,51 @@
       </div>
     </div>
 
-    <div class="departures" role="table" aria-label="What is showing on each display">
-      <div class="dep-head" role="row">
-        <span role="columnheader">Screen</span>
-        <span role="columnheader" class="col-no" aria-label="Display number">No.</span>
-        <span role="columnheader">Now showing</span>
-        <span role="columnheader" class="col-kind">Kind</span>
-        <span role="columnheader">Status</span>
-        <span role="columnheader" class="vh">Try it</span>
+    <div class="concourse">
+      <div class="desk" id="desk" role="group" aria-label="Display 1, a demo desktop">
+        <canvas></canvas>
+        <button type="button" class="key primary" data-do="open">Open a window</button>
+        <div class="win" role="group" aria-label="Demo window" hidden>
+          <div class="win-bar">
+            <span>A window</span>
+            <button type="button" data-do="size" class="win-size" aria-label="Maximize"></button>
+            <button type="button" data-do="close" class="win-close" aria-label="Close the window"></button>
+          </div>
+          <div class="win-body">
+            <p class="win-lead"></p>
+            <p class="win-text"></p>
+            <button type="button" class="key small" data-do="size">Maximize the window</button>
+          </div>
+        </div>
       </div>
-      <div class="dep" role="row" data-work="dusk" data-state="on">
-        <div role="cell" class="dep-screen"><div class="tile"><canvas></canvas><div class="cover" aria-hidden="true"><i></i></div></div></div>
-        <div role="cell" class="col-no" data-flap="2">01</div>
-        <div role="cell" class="dep-title" data-flap="15">Dusk over water</div>
-        <div role="cell" class="col-kind" data-flap="9">Video</div>
-        <div role="cell" class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i></div>
-        <div role="cell" class="dep-key"><button type="button" class="key small" data-cover>Open a window</button></div>
-      </div>
-      <div class="dep" role="row" data-work="tide" data-state="on">
-        <div role="cell" class="dep-screen"><div class="tile"><canvas></canvas><div class="cover" aria-hidden="true"><i></i></div></div></div>
-        <div role="cell" class="col-no" data-flap="2">02</div>
-        <div role="cell" class="dep-title" data-flap="15">Tide pool</div>
-        <div role="cell" class="col-kind" data-flap="9">Video</div>
-        <div role="cell" class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i></div>
-        <div role="cell" class="dep-key"><button type="button" class="key small" data-cover>Open a window</button></div>
-      </div>
-      <div class="dep" role="row" data-work="slides" data-state="on">
-        <div role="cell" class="dep-screen"><div class="tile"><canvas></canvas><div class="cover" aria-hidden="true"><i></i></div></div></div>
-        <div role="cell" class="col-no" data-flap="2">03</div>
-        <div role="cell" class="dep-title" data-flap="15">Three stills</div>
-        <div role="cell" class="col-kind" data-flap="9">Slideshow</div>
-        <div role="cell" class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i></div>
-        <div role="cell" class="dep-key"><button type="button" class="key small" data-cover>Open a window</button></div>
-      </div>
+      <ul class="departures" aria-label="What is showing on each display">
+        <li class="dep" data-work="dusk" data-state="on" data-window="none">
+          <button type="button" class="tile" aria-pressed="true" aria-label="Show display 1 on the big screen"><canvas></canvas><span class="cover"><b></b><i></i></span></button>
+          <div class="dep-info">
+            <p class="dep-line">Display 1<span>Video</span></p>
+            <div data-flap="15">Dusk over water</div>
+            <div class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i><span class="dep-frames"><b>0</b> frames<span> drawn</span></span></div>
+          </div>
+        </li>
+        <li class="dep" data-work="tide" data-state="on" data-window="none">
+          <button type="button" class="tile" aria-pressed="false" aria-label="Show display 2 on the big screen"><canvas></canvas><span class="cover"><b></b><i></i></span></button>
+          <div class="dep-info">
+            <p class="dep-line">Display 2<span>Video</span></p>
+            <div data-flap="15">Tide pool</div>
+            <div class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i><span class="dep-frames"><b>0</b> frames<span> drawn</span></span></div>
+          </div>
+        </li>
+        <li class="dep" data-work="slides" data-state="on" data-window="none">
+          <button type="button" class="tile" aria-pressed="false" aria-label="Show display 3 on the big screen"><canvas></canvas><span class="cover"><b></b><i></i></span></button>
+          <div class="dep-info">
+            <p class="dep-line">Display 3<span>Slideshow</span></p>
+            <div data-flap="15">Three stills</div>
+            <div class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i><span class="dep-frames"><b>0</b> frames<span> drawn</span></span></div>
+          </div>
+        </li>
+      </ul>
     </div>
-    <p class="board-note">Open a window over a screen and its wallpaper stops until you can see it again. <span>Demo wallpapers, drawn in code for this page.</span></p>
+    <p class="board-note">Open a window and the wallpaper plays on around it. Maximize the window and that wallpaper stops, while the other displays keep going. <span>Demo wallpapers, drawn in code for this page.</span></p>
   </div>
   <p class="vh" aria-live="polite" id="announce"></p>
 </section>
@@ -201,6 +212,101 @@
     </table>
   </div>
   <p class="foot-note">You choose what counts as covered: only a fullscreen app, a maximized window too, or nothing at all. Battery is being saved when Low Power Mode is on (Mac) or battery saver is on (Windows).</p>
+</section>
+
+<section class="band" id="resources" aria-labelledby="resources-h">
+  <div class="lede">
+    <h2 id="resources-h">What it takes to run.</h2>
+    <p>Measured, not estimated. Pick what Pyen is doing and read what it uses.</p>
+  </div>
+  <div class="usage-systems" role="group" aria-label="Measured on" hidden>
+    <button type="button" class="key small" data-system="mac">Mac</button>
+    <button type="button" class="key small" data-system="windows">Windows</button>
+  </div>
+  <div class="usage" hidden>
+    <div class="usage-keys" role="group" aria-label="What Pyen is doing"></div>
+    <div class="board slim">
+      <dl class="readings">
+        <div><dt>CPU <span>share of one core</span></dt><dd data-flap="6" data-reading="cpu">5.9%</dd></div>
+        <div><dt>Memory <span>all its processes</span></dt><dd data-flap="6" data-reading="memory">171 MB</dd></div>
+        <div data-gpu><dt>GPU <span>its busiest part</span></dt><dd data-flap="6" data-reading="gpu">23.9%</dd></div>
+      </dl>
+      <div class="tiles" aria-hidden="true"></div>
+      <p class="tiles-note"></p>
+      <p class="usage-note" id="usage-note"></p>
+    </div>
+  </div>
+  <div class="versus-row" hidden>
+    <button type="button" class="versus" data-from="video-4k" data-to="paused" aria-pressed="false">
+      <span class="versus-title">Maximize a window</span>
+      <span class="versus-screen" aria-hidden="true"><canvas data-work="dusk"></canvas><i class="versus-window page"></i></span>
+      <span class="versus-swap"><span>4K video, in view</span><span class="then">Hidden by a maximized window</span></span>
+      <span class="versus-reading"><span data-flap="5" data-versus="cpu">5.9%</span><span class="versus-unit">of one core</span></span>
+      <span class="versus-swap" data-versus="memory"><span></span><span class="then"></span></span>
+    </button>
+    <button type="button" class="versus" data-from="video-4k" data-to="image" aria-pressed="false">
+      <span class="versus-title">Swap the video for a photo</span>
+      <span class="versus-screen" aria-hidden="true"><canvas data-work="tide"></canvas><canvas class="then" data-work="dunes" data-still></canvas><i class="versus-window none"></i></span>
+      <span class="versus-swap"><span>Playing a 4K video</span><span class="then">Showing a 4K photo</span></span>
+      <span class="versus-reading"><span data-flap="5" data-versus="cpu">5.9%</span><span class="versus-unit">of one core</span></span>
+      <span class="versus-swap" data-versus="memory"><span></span><span class="then"></span></span>
+    </button>
+    <button type="button" class="versus" data-from="studio" data-to="video-4k" aria-pressed="false">
+      <span class="versus-title">Close Studio</span>
+      <span class="versus-screen" aria-hidden="true"><canvas data-work="rain"></canvas><i class="versus-window studio"></i></span>
+      <span class="versus-swap"><span>4K video, Studio open</span><span class="then">4K video, Studio closed</span></span>
+      <span class="versus-reading"><span data-flap="5" data-versus="cpu">5.9%</span><span class="versus-unit">of one core</span></span>
+      <span class="versus-swap" data-versus="memory"><span></span><span class="then"></span></span>
+    </button>
+  </div>
+  <div class="board slim duel" hidden>
+    <div class="duel-head">
+      <h3>Mac and Windows, side by side</h3>
+      <div class="duel-metrics" role="group" aria-label="Compare">
+        <button type="button" class="key small" data-metric="cpu" aria-pressed="true">CPU</button>
+        <button type="button" class="key small" data-metric="memory" aria-pressed="false">Memory</button>
+      </div>
+    </div>
+    <div class="duel-board" aria-hidden="true">
+      <span data-flap="11" data-duel="label">4K video</span>
+      <span class="duel-side" data-side="mac"><b>Mac</b><span data-flap="6" data-duel="mac">5.6%</span></span>
+      <span class="duel-side" data-side="windows"><b>Windows</b><span data-flap="6" data-duel="windows">5.9%</span></span>
+    </div>
+    <div class="duel-rows"></div>
+    <p class="duel-note">Two different computers, not a race: the clips were not identical.</p>
+  </div>
+  <details class="figures" open>
+    <summary>The same numbers as tables</summary>
+    <table id="figures-windows" data-cores="32" data-machine="This PC has the equivalent of 32 (its threads)">
+      <caption>Windows: Core i9-14900K, RTX 4090, 64 GB</caption>
+      <thead><tr><th scope="col">Playing</th><th scope="col">CPU</th><th scope="col">Memory</th><th scope="col">GPU</th></tr></thead>
+      <tbody>
+        <tr data-scenario="idle" data-note="Started at sign-in with no wallpaper set. Too little CPU to register on the meter."><th scope="row">Idle</th><td>0.0%</td><td>2 MB</td><td>0.0%</td></tr>
+        <tr data-scenario="image" data-note="One 4K photo. It is drawn once and then left alone."><th scope="row">Image</th><td>0.3%</td><td>70 MB</td><td>0.0%</td></tr>
+        <tr data-scenario="slideshow" data-note="Three 4K photos, changing every 10 seconds with a fade."><th scope="row">Slideshow</th><td>1.5%</td><td>82 MB</td><td>0.5%</td></tr>
+        <tr data-scenario="gif" data-note="960 by 540, 15 frames a second."><th scope="row">GIF</th><td>4.1%</td><td>74 MB</td><td>3.3%</td></tr>
+        <tr data-scenario="video-1080p" data-note="H.264, 30 frames a second. The graphics card does the decoding."><th scope="row">1080p video</th><td>5.0%</td><td>121 MB</td><td>9.3%</td></tr>
+        <tr data-scenario="video-4k" data-note="H.264, 30 frames a second. The graphics card does the decoding."><th scope="row">4K video</th><td>5.9%</td><td>171 MB</td><td>23.9%</td></tr>
+        <tr data-scenario="paused" data-note="The same 4K video, paused because a maximized window covers it."><th scope="row">Covered</th><td>0.2%</td><td>26 MB</td><td>0.0%</td></tr>
+        <tr data-scenario="studio" data-note="The same 4K video, with the Studio window open as well."><th scope="row">Studio open</th><td>8.7%</td><td>263 MB</td><td>20.0%</td></tr>
+      </tbody>
+    </table>
+    <table id="figures-mac" data-cores="14" data-machine="This Mac has 14">
+      <caption>Mac: MacBook Pro, M4 Pro, 24 GB</caption>
+      <thead><tr><th scope="col">Playing</th><th scope="col">CPU</th><th scope="col">Memory</th></tr></thead>
+      <tbody>
+        <tr data-scenario="idle" data-note="Started fresh with no wallpaper set."><th scope="row">Idle</th><td>0.0%</td><td>12 MB</td></tr>
+        <tr data-scenario="image" data-note="One 4K photo. It is drawn once and then left alone."><th scope="row">Image</th><td>0.1%</td><td>177 MB</td></tr>
+        <tr data-scenario="slideshow" data-note="Three 4K photos, changing every 10 seconds with a fade."><th scope="row">Slideshow</th><td>2.0%</td><td>203 MB</td></tr>
+        <tr data-scenario="gif" data-note="960 by 540, 15 frames a second. The first time, Pyen turns it into a video, which is far lighter to play. The current download, 0.6.1, does not do this yet: there the same GIF takes 20.6% and 337 MB."><th scope="row">GIF</th><td>3.1%</td><td>162 MB</td></tr>
+        <tr data-scenario="video-1080p" data-note="H.264, 30 frames a second, with the Mac&rsquo;s own video decoder counted in."><th scope="row">1080p video</th><td>4.4%</td><td>149 MB</td></tr>
+        <tr data-scenario="video-4k" data-note="HEVC, 30 frames a second, with the Mac&rsquo;s own video decoder counted in."><th scope="row">4K video</th><td>5.6%</td><td>292 MB</td></tr>
+        <tr data-scenario="paused" data-note="The same 4K video, paused because a window covers all of it. It stays in memory, ready to resume."><th scope="row">Covered</th><td>0.1%</td><td>281 MB</td></tr>
+        <tr data-scenario="studio" data-note="The same 4K video, with the Studio window open as well."><th scope="row">Studio open</th><td>17.2%</td><td>534 MB</td></tr>
+      </tbody>
+    </table>
+  </details>
+  <p class="foot-note">One computer of each kind, one wallpaper on one display, averaged over three 20-second runs in December 2026. CPU is a share of one core, so 100% would be one core fully busy. The PC ran version 0.7.0 on a 4K display, with other windows open over part of the wallpaper. The Mac ran a test build of the next version, plugged in, on its built-in display, with another window over a third to two thirds of the wallpaper. Some GIFs still play the old way there, such as those with a colour effect, which take about 25%. Turning a GIF into a video is a short burst of work the first time, not counted here. The Mac&rsquo;s GPU use can&rsquo;t be separated from macOS, so it isn&rsquo;t shown. The two were measured with different tools and clips, so don&rsquo;t compare them too closely. Your own numbers will differ.</p>
 </section>
 
 <section class="band" id="studio" aria-labelledby="studio-h">

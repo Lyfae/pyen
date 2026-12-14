@@ -261,10 +261,14 @@ nav a:hover {
   transform: scaleY(0);
 }
 .c.fa::after {
-  animation: flap-a 46ms linear;
+  animation: flap-a 50ms linear;
 }
 .c.fb::after {
-  animation: flap-b 46ms linear;
+  animation: flap-b 50ms linear;
+}
+.c.home::after {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
 }
 @keyframes flap-a {
   from { transform: scaleY(1); }
@@ -273,6 +277,20 @@ nav a:hover {
 @keyframes flap-b {
   from { transform: scaleY(1); }
   to { transform: scaleY(0); }
+}
+
+/* Under the pointer, or in the path of a wave, a flap warms up and cools down. */
+.c.lit-a {
+  animation: lit-a 0.7s ease-out var(--after, 0ms);
+}
+.c.lit-b {
+  animation: lit-b 0.7s ease-out var(--after, 0ms);
+}
+@keyframes lit-a {
+  from { color: var(--amber); }
+}
+@keyframes lit-b {
+  from { color: var(--amber); }
 }
 
 [data-tone="amber"] .c {
@@ -349,77 +367,280 @@ nav a:hover {
   gap: 0.6rem;
 }
 
-.departures {
-  --tile: 8.5rem;
-  --key: 10rem;
-  --cw: min(1.55rem, calc((100cqi - var(--tile) - var(--key) - 0.75rem - 6rem - 87px) / 33));
+/* A big live desktop, and beside it the board for all three displays. */
+.concourse {
   display: grid;
-  gap: 0.5rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid #26262a;
+  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2.4cqi, 1.75rem);
 }
-.dep,
-.dep-head {
-  display: grid;
-  grid-template-columns:
-    var(--tile)
-    calc(var(--cw) * 2 + 3px)
-    calc(var(--cw) * 15 + 42px)
-    calc(var(--cw) * 9 + 24px)
-    calc(var(--cw) * 7 + 18px + 1.5rem)
-    1fr;
-  align-items: center;
-  column-gap: 1.2rem;
-}
-.dep-status {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.dep-key {
-  justify-self: end;
-}
-
-.tile {
+.desk {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 3px solid #000;
-  border-radius: 2px;
-  background: #000;
+  border: 6px solid #000;
+  border-radius: 4px;
   outline: 1px solid #2c2c31;
+  background: #000;
 }
+.desk > canvas,
 .tile canvas,
 .monitor canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
-/* The window that covers a screen: it slides up from the taskbar edge. */
+.desk > .key {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  translate: -50% 0;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.5);
+}
+.desk [hidden] {
+  display: none;
+}
+
+/* The demo window. Maximized, it hides the wallpaper completely. */
+.win {
+  position: absolute;
+  top: 13%;
+  left: 19%;
+  display: flex;
+  flex-direction: column;
+  width: 62%;
+  height: 70%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f1f1ee;
+  color: #1b1c1f;
+  box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.55);
+  transform: translate(var(--x, 0), var(--y, 0));
+  transition: top 0.38s var(--ease), left 0.38s var(--ease), width 0.38s var(--ease), height 0.38s var(--ease),
+    transform 0.38s var(--ease), border-radius 0.38s;
+}
+.win.full {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  transform: none;
+}
+.win.at-once {
+  transition: none;
+}
+.win-bar {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  height: 2rem;
+  padding-left: 0.75rem;
+  background: #d3d5d8;
+  font-size: 0.875rem;
+  line-height: 2rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.win-bar:active {
+  cursor: grabbing;
+}
+.win.full .win-bar {
+  cursor: default;
+}
+.win-bar span {
+  flex: 1;
+}
+.win-bar button {
+  position: relative;
+  width: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.win-bar button:hover {
+  background: #bcbfc4;
+}
+.win-bar .win-close:hover {
+  background: #c93c2c;
+  color: #fff;
+}
+.win-bar button:focus-visible,
+.win-body .key:focus-visible {
+  outline: 2px solid #1b1c1f;
+  outline-offset: -4px;
+}
+.win-size::before,
+.win-close::before,
+.win-close::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin: auto;
+  border: 1.5px solid currentColor;
+}
+.win.full .win-size::before {
+  width: 0.55rem;
+  height: 0.55rem;
+  box-shadow: 2.5px -2.5px 0 -1px #d3d5d8, 2.5px -2.5px 0 0 currentColor;
+}
+.win-close::before,
+.win-close::after {
+  width: 0.95rem;
+  height: 0;
+  border-width: 1.5px 0 0;
+  rotate: 45deg;
+}
+.win-close::after {
+  rotate: -45deg;
+}
+.win-body {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.25rem;
+  text-align: center;
+}
+.win-body p {
+  max-width: 27rem;
+  margin: 0;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.win-body .win-lead {
+  font: 700 clamp(1.35rem, 3cqi, 2rem) / 1.05 var(--condensed);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.win-body .key {
+  background: #1b1c1f;
+}
+.win-body .key:hover:not(:disabled) {
+  background: #33353a;
+}
+
+/* One row per display; pick one to put it on the big screen. */
+.departures {
+  --tile: clamp(5rem, 12cqi, 7.5rem);
+  /* What is left of the second column after the tile, over fifteen flaps. */
+  --cw: min(1.4rem, calc(((100cqi - 1.75rem) / 2.36 - var(--tile) - 2.1rem - 42px) / 15));
+  display: grid;
+  gap: 0.35rem;
+  align-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dep {
+  display: grid;
+  grid-template-columns: var(--tile) minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.dep:hover {
+  background: var(--flap-low);
+}
+.dep:has(.tile[aria-pressed="true"]) {
+  border-color: var(--steel-edge);
+  background: #141416;
+}
+.dep-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+}
+.dep-line {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--text-2);
+  font: 600 0.875rem/1 var(--condensed);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.dep-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.dep-frames {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+.dep-frames b {
+  font-weight: 400;
+}
+.tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #000;
+  border-radius: 2px;
+  outline: 1px solid #2c2c31;
+  background: #000;
+  cursor: pointer;
+}
+.tile[aria-pressed="true"] {
+  outline: 2px solid var(--amber);
+}
+.tile:focus-visible {
+  outline: 3px solid var(--letter);
+}
+/* The same window, small, on the display's own tile. */
 .cover {
   position: absolute;
   inset: 0;
-  background: #d9dbde;
-  transform: translateY(101%);
-  transition: transform 0.32s var(--ease);
+  background: #f1f1ee;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: transform 0.38s var(--ease), opacity 0.2s;
+}
+[data-window="open"] .cover {
+  opacity: 1;
+  transform: translateY(-2%) scale(0.62, 0.7);
+}
+[data-window="full"] .cover {
+  opacity: 1;
+  transform: none;
 }
 .cover::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: 16%;
-  background: #8e9299;
+  height: 20%;
+  background: #c3c6ca;
+}
+.cover b {
+  position: absolute;
+  top: 5%;
+  right: 4%;
+  width: 10%;
+  height: 10%;
+  background: #d5523f;
 }
 .cover i {
   position: absolute;
-  inset: 30% 12% auto 12%;
-  height: 8%;
-  background: #aeb1b6;
-  box-shadow: 0 1.1em 0 #aeb1b6, 0 2.2em 0 #c3c5c9;
-  font-size: 0.7rem;
-}
-[data-state="paused"] .cover {
-  transform: none;
+  inset: 45% 20% auto 20%;
+  height: 10%;
+  background: #6c7076;
 }
 
 .board-note {
@@ -617,6 +838,333 @@ h2 {
   font-size: 0.9375rem;
 }
 
+/* Resources: pick a state, read the meters. */
+.usage {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+.usage-systems {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.usage-systems[hidden],
+.readings [hidden],
+.usage[hidden] {
+  display: none;
+}
+.usage-keys {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.usage-keys .key {
+  text-align: left;
+  justify-content: flex-start;
+}
+.readings {
+  --cw: min(3.1rem, calc((100cqi - 3rem - 45px) / 18));
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0;
+}
+.readings dt {
+  margin-bottom: 0.6rem;
+  font: 700 1.25rem/1.2 var(--condensed);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.readings dt span {
+  display: block;
+  color: var(--text-2);
+  font: 400 0.9375rem/1.3 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.readings dd {
+  margin: 0;
+}
+/* One processor core as a bar of a hundred slats. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(100, 1fr);
+  gap: 2px;
+  margin-top: clamp(1.25rem, 3.5cqi, 2.25rem);
+}
+.tiles i {
+  height: clamp(2.5rem, 7cqi, 4.5rem);
+  border-radius: 1px;
+  background: linear-gradient(var(--amber) 0 0) 0 0 / var(--lit, 0%) 100% no-repeat var(--flap);
+  transition: background-size 0.25s var(--ease);
+}
+.tiles-note {
+  margin: 0.8rem 0 0;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+.usage-note {
+  min-height: 3em;
+  margin: 1.1rem 0 0;
+}
+/* Three things you might do, and what each one changes. */
+.versus-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  margin-top: clamp(1.25rem, 3vw, 2.5rem);
+}
+.versus {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  padding: clamp(0.75rem, 1.6vw, 1.25rem);
+  border: 1px solid var(--steel-edge);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--letter);
+  font: 400 1rem/1.35 var(--body);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.versus:hover,
+.versus[aria-pressed="true"] {
+  border-color: var(--amber);
+}
+.versus-title {
+  font: 700 1.5rem/1.1 var(--condensed);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.versus-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 5px solid #000;
+  border-radius: 3px;
+  outline: 1px solid var(--steel-edge);
+}
+.versus-screen canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Everything in a card changes over the same 0.4 seconds. */
+.versus .then {
+  opacity: 0;
+}
+.versus .then,
+.versus-swap > span {
+  transition: opacity 0.4s ease-in-out;
+}
+.versus-swap {
+  display: grid;
+  color: var(--text-2);
+}
+.versus-swap > span {
+  grid-area: 1 / 1;
+}
+.versus[aria-pressed="true"] .then {
+  opacity: 1;
+}
+.versus[aria-pressed="true"] .versus-swap > span:not(.then) {
+  opacity: 0;
+}
+.versus-window {
+  position: absolute;
+  inset: 0;
+  border-top: 0.7rem solid #d9dad6;
+  background: repeating-linear-gradient(#f1f1ee 0 0.65rem, #c9cbc6 0.65rem 0.95rem) 50% 1.2rem / 74% 60% no-repeat #f1f1ee;
+  transform: translateY(102%);
+  transition: transform 0.4s ease-in-out;
+}
+.versus[aria-pressed="true"] .page {
+  transform: none;
+}
+.versus-window.none {
+  display: none;
+}
+.versus-window.studio {
+  inset: 14% 12%;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(#f2cc2e 0 0) 10% 82% / 22% 9% no-repeat, linear-gradient(#0b1614 0 0) 12% 24% / 52% 50% no-repeat, linear-gradient(#0b1614 0 0) 92% 22% / 26% 32% no-repeat, #1d4038;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.6);
+  transform: none;
+  transition: transform 0.4s ease-in-out, opacity 0.4s ease-in-out;
+}
+.versus[aria-pressed="true"] .studio {
+  opacity: 0;
+  transform: scale(0.85);
+}
+.versus-unit {
+  color: var(--text-2);
+}
+.versus-reading {
+  --cw: min(3rem, calc((100cqi - 7.5rem) / 5));
+  display: flex;
+  align-items: flex-end;
+  gap: 0.7rem;
+}
+
+/* Mac and Windows, side by side. */
+.duel {
+  --mac: #c98500;
+  --windows: #3987e5;
+  margin-top: clamp(0.75rem, 2vw, 1.5rem);
+}
+.versus-row[hidden],
+.duel[hidden] {
+  display: none;
+}
+.duel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.duel-head h3 {
+  margin: 0;
+  font: 700 1.5rem/1.1 var(--condensed);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.duel-metrics {
+  display: flex;
+  gap: 0.5rem;
+}
+.duel-board {
+  --cw: min(2.2rem, calc((100cqi - 3rem - 60px) / 23));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin: 1.25rem 0 1rem;
+}
+.duel-side b {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  font: 600 1.0625rem/1 var(--condensed);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.duel-side b::before {
+  content: "";
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  background: var(--mac);
+}
+.duel-side[data-side="windows"] b::before {
+  background: var(--windows);
+}
+.duel-row {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  color: var(--letter);
+  font: 400 1rem/1.2 var(--body);
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.15s, background-color 0.15s;
+}
+.duel-rows:hover .duel-row:not(:hover) {
+  opacity: 0.45;
+}
+.duel-row:hover {
+  background: var(--flap-low);
+}
+.duel-row[aria-pressed="true"] {
+  border-left-color: var(--letter);
+}
+.duel-name {
+  font: 600 1.125rem/1.2 var(--condensed);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.duel-bars {
+  display: grid;
+  gap: 2px;
+}
+.duel-bars > span {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.duel-bars i {
+  flex: none;
+  width: max(2px, calc((100% - 4.5rem) * var(--part, 0)));
+  height: 0.8rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--mac);
+  transition: width 0.6s var(--ease);
+}
+.duel-bars [data-side="windows"] i {
+  background: var(--windows);
+}
+.duel-value {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.duel-note {
+  margin: 1rem 0 0;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+.figures {
+  margin-top: 1.5rem;
+}
+.figures summary {
+  width: fit-content;
+  padding: 0.4rem 0;
+  font: 600 1.0625rem/1.2 var(--condensed);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.figures caption {
+  padding: 0.75rem 0 0.25rem;
+  color: var(--text-2);
+  text-align: left;
+}
+.figures table {
+  width: 100%;
+  max-width: 46rem;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.figures th,
+.figures td {
+  padding: 0.55rem 0.5rem 0.55rem 0;
+  border-bottom: 1px solid var(--steel-edge);
+  font-weight: 400;
+  text-align: right;
+}
+.figures th:first-child {
+  text-align: left;
+}
+.figures thead th {
+  color: var(--text-2);
+}
+
 /* Studio's Adjust controls, working on one demo screen. */
 .tuner {
   display: grid;
@@ -737,21 +1285,6 @@ h3 {
 /* ---- Narrower boards: columns drop out, the rest keep their place --------- */
 
 @media (max-width: 1100px) {
-  .departures {
-    --cw: min(1.55rem, calc((100cqi - var(--tile) - var(--key) - 0.75rem - 4.8rem - 63px) / 24));
-  }
-  .dep,
-  .dep-head {
-    grid-template-columns:
-      var(--tile)
-      calc(var(--cw) * 2 + 3px)
-      calc(var(--cw) * 15 + 42px)
-      calc(var(--cw) * 7 + 18px + 1.5rem)
-      1fr;
-  }
-  .col-kind {
-    display: none;
-  }
   .listing:not(.two) {
     --cw: min(1.5rem, calc((100cqi - 3rem - 69px) / 26));
   }
@@ -765,6 +1298,13 @@ h3 {
 }
 
 @media (max-width: 860px) {
+  .concourse {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .departures {
+    --tile: clamp(5rem, 22cqi, 9rem);
+    --cw: min(1.5rem, calc((100cqi - var(--tile) - 2.1rem - 42px) / 15));
+  }
   .split,
   .gates {
     grid-template-columns: 1fr;
@@ -792,40 +1332,25 @@ h3 {
   .actions .key {
     flex: 1 1 auto;
   }
-  /* Each departure becomes a small card: screen left, title and status right. */
-  .dep-head {
+  .desk {
+    aspect-ratio: 4 / 3;
+  }
+  .dep-frames span {
     display: none;
   }
-  .departures {
-    --tile: 5.5rem;
-    --cw: calc((100cqi - var(--tile) - 0.75rem - 42px) / 15);
-    gap: 0.9rem;
+  .win {
+    top: 7%;
+    left: 8%;
+    width: 84%;
+    height: 80%;
   }
-  .dep {
-    grid-template-columns: var(--tile) 1fr;
-    grid-template-areas: "screen title" "screen status" "key key";
-    column-gap: 0.75rem;
-    row-gap: 0.35rem;
+  .win-body {
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
   }
-  .dep-screen {
-    grid-area: screen;
-    align-self: start;
-  }
-  .dep-title {
-    grid-area: title;
-  }
-  .dep-status {
-    grid-area: status;
-  }
-  .dep-key {
-    grid-area: key;
-    justify-self: stretch;
-  }
-  .dep-key .key {
-    width: 100%;
-  }
-  .col-no {
-    display: none;
+  .win-body p {
+    font-size: 0.9375rem;
+    line-height: 1.3;
   }
   .board-note span {
     white-space: normal;
@@ -872,6 +1397,43 @@ h3 {
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
+  .usage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .usage-keys {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tiles {
+    gap: 1px;
+  }
+  .versus-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .duel-board {
+    --cw: min(1.9rem, calc((100cqi - 1rem - 30px) / 12));
+    flex-wrap: wrap;
+    gap: 0.9rem 1rem;
+  }
+  .duel-board > .flap {
+    flex-basis: 100%;
+  }
+  .duel-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+  .readings {
+    --cw: min(2rem, calc((100cqi - 8.5rem - 15px) / 6));
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+  .readings div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .readings dt {
+    margin: 0;
+  }
   .services div {
     grid-template-columns: 6.5rem 1fr;
   }
@@ -885,6 +1447,13 @@ h3 {
     animation: none !important;
   }
   .cover,
+  .win,
+  .tiles i,
+  .versus,
+  .versus .then,
+  .versus-swap > span,
+  .versus-window,
+  .duel-bars i,
   .library canvas,
   .key {
     transition: none;

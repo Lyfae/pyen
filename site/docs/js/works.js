@@ -216,11 +216,61 @@ function aurora(ctx, w, h, t) {
 }
 
 // A slideshow of three stills with a slow zoom, fading from one to the next.
-const SLIDES = [
-  (ctx, w, h) => dunes(ctx, w, h, 40),
-  (ctx, w, h) => dusk(ctx, w, h, 12),
-  (ctx, w, h) => aurora(ctx, w, h, 30),
-];
+// The stills are its own, so it never looks like one of the other wallpapers.
+function ridge(ctx, w, h, base, height, seed, points) {
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let i = 0; i <= points; i++) ctx.lineTo((i / points) * w, h * (base - height * (i % 2 ? 0.55 + rnd(seed + i) * 0.45 : rnd(seed + i) * 0.35)));
+  ctx.lineTo(w, h);
+  ctx.fill();
+}
+
+function peaks(ctx, w, h) {
+  ctx.fillStyle = vertical(ctx, h, [[0, '#8fb9d8'], [0.5, '#d9e3e6'], [0.75, '#f6d9cc']]);
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#b3c4d6';
+  ridge(ctx, w, h, 0.72, 0.42, 4, 9);
+  ctx.fillStyle = vertical(ctx, h, [[0.3, '#ffffff'], [0.62, '#7d97b3'], [1, '#48627f']], h * 0.2);
+  ridge(ctx, w, h, 0.85, 0.5, 23, 7);
+  ctx.fillStyle = '#23384f';
+  ridge(ctx, w, h, 0.98, 0.2, 51, 34);
+}
+
+function forest(ctx, w, h) {
+  ctx.fillStyle = vertical(ctx, h, [[0, '#e9efcf'], [0.6, '#a9c69a'], [1, '#5c8a66']]);
+  ctx.fillRect(0, 0, w, h);
+  glow(ctx, w * 0.3, h * 0.25, h * 0.6, 'rgba(255, 252, 220, 0.9)', 'rgba(255, 252, 220, 0)');
+  ['#94b78f', '#5f9070', '#2f6650', '#12382e'].forEach((colour, i) => {
+    ctx.fillStyle = colour;
+    ridge(ctx, w, h, 0.66 + i * 0.12, 0.2 + i * 0.05, 70 + i * 40, 44 - i * 8);
+  });
+}
+
+function city(ctx, w, h) {
+  ctx.fillStyle = vertical(ctx, h, [[0, '#2a1238'], [0.6, '#8a2f5d'], [1, '#f08a6a']]);
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#ffe9cf';
+  ctx.beginPath();
+  ctx.arc(w * 0.76, h * 0.26, h * 0.1, 0, TAU);
+  ctx.fill();
+  for (let row = 0; row < 2; row++) {
+    for (let i = 0; i < 16; i++) {
+      const tall = h * (row ? 0.18 + rnd(i + 200) * 0.3 : 0.35 + rnd(i + 160) * 0.35);
+      const x = (i / 16) * w;
+      ctx.fillStyle = row ? '#150b22' : '#4d2150';
+      ctx.fillRect(x, h - tall, w / 16 + 1, tall);
+      if (!row) continue;
+      ctx.fillStyle = '#ffc45e';
+      for (let n = 0; n < 18; n++) {
+        if (rnd(i * 31 + n) < 0.5) continue;
+        const y = h - tall + h * 0.025 + Math.floor(n / 3) * h * 0.06;
+        if (y < h) ctx.fillRect(x + w * (0.01 + (n % 3) * 0.017), y, w * 0.009, h * 0.028);
+      }
+    }
+  }
+}
+
+const SLIDES = [peaks, forest, city];
 const SLIDE_SECONDS = 5;
 const FADE_SECONDS = 1.2;
 
@@ -320,12 +370,14 @@ const sized = new ResizeObserver((entries) => {
 export function play(canvas, work, { maxPixels = 900_000, time = 20 } = {}) {
   const ctx = canvas.getContext('2d');
   const p = {
+    canvas,
     work,
     time,
     rate: 1,
     paused: false,
     visible: false,
     dirty: true,
+    frames: 0, // drawn while playing
     resize() {
       const box = canvas.getBoundingClientRect();
       if (!box.width || !box.height) return;
@@ -342,6 +394,7 @@ export function play(canvas, work, { maxPixels = 900_000, time = 20 } = {}) {
     },
     paint() {
       p.dirty = false;
+      if (!p.paused) p.frames += 1;
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       p.work.draw(ctx, canvas.width, canvas.height, p.time);
