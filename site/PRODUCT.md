@@ -40,7 +40,7 @@ Free, local, no account, no store. Every display is configured independently, an
 ## Brand Commitments
 
 - Name: Pyen, at pyen.app, chosen by the owner in December 2026 to replace Lumina. The app is renamed in version 0.7.0.
-- Icon: a gold P with a play mark, in `design/icon.svg`. The app uses it from 0.7.0.
+- Icon: a split-flap tile with a P that opens onto a sunset, its hinge as the horizon and a play mark inside, in `design/icon.svg`. The app uses it from 0.7.0.
 - The nine accent colour choices stay: Gray, Ocean, Aurora, Blossom, Ember, Sunset, Gold, Forest, Teal.
 - The Windows build should read as the same product as the macOS app: same feature names and the same pick, preview, adjust, apply flow. Layout and visual style are open. (The owner chose both "Mac app parity" and "nothing is sacred"; recorded here as: vocabulary and flow are kept, structure and look are not.)
 
