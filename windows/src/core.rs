@@ -228,6 +228,25 @@ impl Core {
         let _ = app.asset_protocol_scope().allow_directory(&self.thumbs_dir, false);
     }
 
+    /// macOS: where video copies of GIF wallpapers are kept (see `gif_video`).
+    #[cfg(target_os = "macos")]
+    pub fn gif_videos_dir(&self) -> PathBuf {
+        self.thumbs_dir.with_file_name("gif-videos")
+    }
+
+    /// Drops copies of GIFs that left the library, in the background.
+    #[cfg(target_os = "macos")]
+    pub fn prune_gif_videos(self: &Arc<Self>) {
+        let core = self.clone();
+        std::thread::spawn(move || {
+            crate::gif_video::prune(&core.gif_videos_dir(), || {
+                let data = core.data();
+                let assigned = data.assignments.values().filter_map(|a| a.file_path.clone());
+                data.library.iter().map(|i| i.path.clone()).chain(assigned).collect()
+            })
+        });
+    }
+
     // ---- snapshots ---------------------------------------------------------
 
     pub fn status(&self) -> Status {

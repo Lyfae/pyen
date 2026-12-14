@@ -14,6 +14,9 @@ mod debug_bridge;
 #[cfg_attr(windows, path = "platform/windows/desktop.rs")]
 #[cfg_attr(target_os = "macos", path = "platform/macos/desktop.rs")]
 mod desktop;
+#[cfg(target_os = "macos")]
+#[path = "platform/macos/gif_video.rs"]
+mod gif_video;
 mod model;
 mod monitors;
 #[cfg(target_os = "macos")]
@@ -288,6 +291,8 @@ fn main() {
             #[cfg(target_os = "macos")]
             commands::native_video,
             #[cfg(target_os = "macos")]
+            commands::gif_video,
+            #[cfg(target_os = "macos")]
             commands::allow_playback,
             commands::open_external,
             commands::quit,
@@ -315,6 +320,8 @@ fn main() {
             core.import_old_app();
             core.claim_pending_pins(&handle);
             core.authorize_persisted(&handle);
+            #[cfg(target_os = "macos")]
+            core.prune_gif_videos();
             app.manage(core.clone());
             build_tray(app)?;
 

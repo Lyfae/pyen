@@ -13,6 +13,8 @@ export function hasColourEdit(a) {
 
 /// True when AVPlayer can show this assignment exactly as the web engine would.
 export function canPlayNatively(a) {
+  // A GIF has no video settings to honour. It plays from a converted copy (gif_video.rs).
+  if (a.mediaType === 'animatedImage') return /\.gif$/i.test(a.filePath || '') && !hasColourEdit(a);
   return (
     a.mediaType === 'video' &&
     /\.(mp4|m4v|mov)$/i.test(a.filePath || '') &&
@@ -23,8 +25,14 @@ export function canPlayNatively(a) {
   );
 }
 
+/// True once the app holds a video copy of the GIF. Without `convert` it only looks;
+/// with it, the app makes the copy first, and false means it cannot.
+export function gifVideo(invoke, path, convert) {
+  return invoke('gif_video', { path, convert }).catch(() => false);
+}
+
 export class NativeVideo {
-  /// `at` is the first frame in seconds; `fraction` (0..1 of the length) wins if given.
+  /// `at` is the first frame in seconds (past the end it wraps); `fraction` (0..1 of the length) wins if given.
   constructor(invoke, path, at, fraction) {
     this.invoke = invoke;
     this.id = nextId++;

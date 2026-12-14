@@ -370,7 +370,7 @@ pub fn set_autostart(
 
 // ---- thumbnails -------------------------------------------------------------
 
-fn fnv1a(text: &str) -> u64 {
+pub(crate) fn fnv1a(text: &str) -> u64 {
     let mut hash = 0xcbf29ce484222325u64;
     for byte in text.as_bytes() {
         hash ^= *byte as u64;
@@ -570,9 +570,19 @@ pub fn native_video(
 ) -> Result<crate::native_video::Status, String> {
     use crate::native_video::Op;
     require_wall(&window)?;
-    if let Op::Load { path, .. } = &op {
-        if !core.is_authorized(path) || MediaType::from_path(Path::new(path)) != MediaType::Video {
-            return Err("not a video the user added".into());
+    let mut op = op;
+    if let Op::Load { path, .. } = &mut op {
+        if !core.is_authorized(path) {
+            return Err("not a file the user added".into());
+        }
+        match MediaType::from_path(Path::new(path)) {
+            MediaType::Video => {}
+            // A GIF plays from the copy that `gif_video` made.
+            MediaType::AnimatedImage => {
+                let copy = crate::gif_video::cached(&core.gif_videos_dir(), path);
+                *path = copy.ok_or("this GIF has no video yet")?.to_string_lossy().to_string();
+            }
+            _ => return Err("not a video".into()),
         }
     }
     let target = window.clone();
@@ -580,6 +590,38 @@ pub fn native_video(
         let mtm = objc2::MainThreadMarker::new().ok_or("not on the main thread")?;
         crate::native_video::run_in(mtm, label, &target, op)
     })?
+}
+
+/// Makes sure a GIF has a video copy that `native_video` can play (see `gif_video`).
+/// Without `convert` this only looks. False means the page has to show the GIF itself.
+#[cfg(target_os = "macos")]
+#[tauri::command]
+pub async fn gif_video(
+    window: WebviewWindow,
+    core: CoreState<'_>,
+    path: String,
+    convert: bool,
+) -> Result<bool, String> {
+    require_wall(&window)?;
+    if !core.is_authorized(&path) || MediaType::from_path(Path::new(&path)) != MediaType::AnimatedImage {
+        return Err("not a GIF the user added".into());
+    }
+    let dir = core.gif_videos_dir();
+    if crate::gif_video::cached(&dir, &path).is_some() {
+        return Ok(true);
+    }
+    if !convert {
+        return Ok(false);
+    }
+    store::trace("converting a GIF");
+    let made = tauri::async_runtime::spawn_blocking(move || crate::gif_video::prepare(&dir, &path))
+        .await
+        .map_err(|e| e.to_string())?;
+    if let Err(reason) = &made {
+        store::log(&format!("a GIF stays with the web engine: {reason}"));
+    }
+    core.prune_gif_videos();
+    Ok(made.is_ok())
 }
 
 /// A surface reports a problem (or `null` once it has recovered).

@@ -12,7 +12,8 @@
 //
 // On a macOS desktop surface, videos that need no web-only effect play in AVPlayer
 // instead (`options.native`, see native-video.js). Its picture sits above this page; the
-// matching Layer here is an empty placeholder that keeps the bookkeeping the same.
+// matching Layer here is an empty placeholder that keeps the bookkeeping the same. A GIF
+// starts as an <img> and moves to AVPlayer once the app has made a video copy of it.
 //
 // Rules the renderer keeps, each of which was a bug class in the macOS engine:
 //   * A frozen frame is never started by a policy, speed or sync change.
@@ -22,7 +23,7 @@
 //   * Brightness, opacity and colour apply to slideshows too.
 //   * Nothing from the previous media survives a switch or a clear.
 
-import { NativeVideo, canPlayNatively } from './native-video.js';
+import { NativeVideo, canPlayNatively, gifVideo } from './native-video.js';
 
 const EASING = {
   linear: 'linear',
@@ -122,6 +123,8 @@ class Layer {
     this.animation = null;
     this.frozenCanvas = null;
     this.native = null; // NativeVideo, when AVPlayer shows this layer
+    this.startedAt = 0; // GIF <img>: when it last started from its first frame
+    this.swapping = false; // GIF <img>: a move to AVPlayer is under way
   }
 
   pause() {
@@ -308,7 +311,9 @@ export class WallpaperRenderer {
     return m instanceof HTMLVideoElement ? m : null;
   }
 
+  /// GIFs always play at their own speed.
   speed() {
+    if (this.assignment?.mediaType === 'animatedImage') return 1;
     return clamp(this.assignment?.playbackSpeed ?? 1, 0.25, 4);
   }
 
@@ -529,6 +534,7 @@ export class WallpaperRenderer {
     const type = a.mediaType;
     if (type === 'video' && this.playsNatively(a)) this.loadNativeVideo(a, token);
     else if (type === 'video') this.loadVideo(a, token);
+    else if (type === 'animatedImage' && this.playsNatively(a)) this.loadGif(a, token);
     else this.loadImage(a, token, type === 'animatedImage' ? 'animatedImage' : 'image');
   }
 
@@ -553,6 +559,7 @@ export class WallpaperRenderer {
       if (token !== this.token) return;
       layer.naturalW = img.naturalWidth;
       layer.naturalH = img.naturalHeight;
+      layer.startedAt = performance.now();
       this.present(layer, this.crossfadeSeconds(), EASING[a.crossfadeEasing] || 'ease-in-out');
       this.applyPlayState();
       this.report(null);
@@ -562,6 +569,43 @@ export class WallpaperRenderer {
       this.failLoad(layer, 'This image could not be loaded. The file may have moved or be unsupported.');
     };
     img.src = fileUrl(a.filePath);
+  }
+
+  /// Straight to AVPlayer if the app already has a video copy of the GIF.
+  async loadGif(a, token) {
+    const ready = await gifVideo(this.native, a.filePath, false);
+    if (token !== this.token) return;
+    if (ready) this.loadNativeVideo(a, token);
+    else this.loadImage(a, token, 'animatedImage');
+  }
+
+  /// Has the app make a video copy of the GIF on screen, then carries on in AVPlayer from
+  /// the same moment. Never while paused: converting is work, and the picture must hold.
+  /// Resuming calls this again.
+  async moveGifToNative(layer) {
+    if (layer.swapping || !layer.ready || this.paused || !this.playsNatively(this.assignment)) return;
+    const token = this.token;
+    const current = () => token === this.token && layer === this.layer;
+    layer.swapping = true;
+    const made = await gifVideo(this.native, layer.path, true);
+    if (!current()) return;
+    if (!made) return; // stays an <img>; `swapping` stays set, so it is not tried again
+    if (!this.paused && !layer.frozenCanvas) {
+      const next = new Layer('native', layer.path);
+      this.fade.appendChild(next.el);
+      const at = (performance.now() - layer.startedAt) / 1000;
+      next.native = new NativeVideo(this.native, layer.path, at, null);
+      const status = await next.native.ready();
+      if (current() && !this.paused && status?.width > 0) {
+        this.showNative(next, token, status);
+        return;
+      }
+      next.dispose();
+      // Gone meanwhile, or AVPlayer cannot open the copy.
+      if (!current() || !(status?.width > 0)) return;
+    }
+    layer.swapping = false; // paused meanwhile
+    this.moveGifToNative(layer);
   }
 
   /// A GIF in an <img> cannot be paused, so pausing swaps in a canvas holding the
@@ -590,6 +634,7 @@ export class WallpaperRenderer {
     const canvas = layer.frozenCanvas;
     const img = layer.media;
     img.onload = () => {
+      layer.startedAt = performance.now();
       canvas.remove();
       this.relayout();
     };
@@ -609,15 +654,22 @@ export class WallpaperRenderer {
     this.layer = layer;
     const carried = this.carry ? await this.carry() : null;
     if (token !== this.token) return;
-    const fraction = carried == null && a.videoFrameTime != null ? clamp(a.videoFrameTime, 0, 1) : null;
+    const start = a.mediaType === 'video' ? a.videoFrameTime : null;
+    const fraction = carried == null && start != null ? clamp(start, 0, 1) : null;
     layer.native = new NativeVideo(this.native, a.filePath, carried || 0, fraction);
-    const refuse = () => {
-      this.nativeRefused.add(a.filePath);
-      this.setAssignment(this.assignment);
-    };
     const status = await layer.native.ready();
     if (token !== this.token) return;
-    if (!status || !(status.width > 0 && status.height > 0)) return refuse();
+    if (!status || !(status.width > 0 && status.height > 0)) return this.refuseNative(layer);
+    this.showNative(layer, token, status);
+  }
+
+  /// Hands the file to the web engine for as long as this surface lives.
+  refuseNative(layer) {
+    this.nativeRefused.add(layer.path);
+    this.setAssignment(this.assignment);
+  }
+
+  showNative(layer, token, status) {
     layer.naturalW = status.width;
     layer.naturalH = status.height;
     layer.duration = status.duration;
@@ -633,7 +685,7 @@ export class WallpaperRenderer {
       if (this.paused) return void (stuck = 0);
       const now = await layer.native.status();
       if (token !== this.token || this.paused) return;
-      if (now.state === 'failed') return refuse();
+      if (now.state === 'failed') return this.refuseNative(layer);
       stuck = Math.abs(now.time - last) < 0.0005 ? stuck + 1 : 0;
       last = now.time;
       if (stuck === 1) this.pushNative(layer, true);
@@ -784,7 +836,8 @@ export class WallpaperRenderer {
       return;
     }
     if (this.layer?.native) {
-      if (previous?.videoFrameTime !== a.videoFrameTime && a.videoFrameTime != null) {
+      const isVideo = a.mediaType === 'video';
+      if (isVideo && previous?.videoFrameTime !== a.videoFrameTime && a.videoFrameTime != null) {
         this.layer.native.seek(clamp(a.videoFrameTime, 0, 1) * Math.max(0, (this.layer.duration || 0) - 0.05));
       }
       this.pushNative(this.layer);
@@ -829,8 +882,12 @@ export class WallpaperRenderer {
       return;
     }
     if (layer.kind === 'animatedImage') {
-      if (this.paused) this.freezeGif(layer);
-      else this.thawGif(layer);
+      if (this.paused) {
+        this.freezeGif(layer);
+      } else {
+        this.thawGif(layer);
+        this.moveGifToNative(layer);
+      }
       return;
     }
     if (layer.native) {

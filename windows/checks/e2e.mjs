@@ -113,8 +113,8 @@ await inv('apply_assignment', { assignment: base(mons[0], lib['clip.webm'], { cr
 await sleep(700); b = await wall();
 check('cropped fit letterboxes the half-frame', /left: \d/.test(b.frame) && !b.frame.includes('left: 0px'), b.frame);
 
-// 10. GIF: pause swaps to a frozen canvas, resume swaps back; switching media leaves one layer
-await inv('apply_assignment', { assignment: base(mons[0], lib['loop.gif']) });
+// 10. GIF in the web engine (a colour effect keeps it there on macOS): pause swaps to a frozen canvas, resume swaps back; switching media leaves one layer
+await inv('apply_assignment', { assignment: base(mons[0], lib['loop.gif'], { saturation: 1.5 }) });
 await sleep(1500); b = await wall();
 check('gif shows as one image layer', b.layers === 1 && b.imgs === 1 && b.videos === 0, JSON.stringify(b));
 await inv('set_user_paused', { paused: true }); await sleep(500); b = await wall();

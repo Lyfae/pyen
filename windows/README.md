@@ -56,6 +56,7 @@ What differs on macOS:
 | Power saving | Follows Low Power Mode. There is no remote-session setting. |
 | Launch at sign-in | A LaunchAgent in `~/Library/LaunchAgents`. |
 | Video | Looping MP4, MOV and M4V files play in AVPlayer (`src/platform/macos/native_video.rs`), drawn above the page. WebM, colour effects, bounce, play once, loop fade and frozen frames use the web engine, as on Windows. Switching between the two keeps the position. |
+| GIFs | Converted once, in the background, to a video that AVPlayer plays (`src/platform/macos/gif_video.rs`). The GIF itself shows until the copy is ready. Copies are kept in `gif-videos` in the data folder, up to 1 GB, and go when the GIF leaves the library. GIFs with a colour effect, GIFs that do not repeat forever and very large ones stay with the web engine. |
 | Formats | Decoded by AVFoundation or WebKit. Tested: H.264 MP4, HEVC MOV, VP9 WebM, GIF, HEIC, TIFF. MKV is refused. |
 | Data | `~/Library/Application Support/com.lyfae.lumina`. On first launch the library, music and pinned wallpapers of the Swift app are copied over (`src/platform/macos/old_app.rs`); its settings are not, and its own data is only read. |
 | Protected folders | macOS asks before Lumina may read Desktop, Documents, Downloads or external drives. |
@@ -74,6 +75,10 @@ three 24-second runs each, December 2026):
 |---|---|---|
 | 4K 30 fps HEVC | 10.6% | 4.7% |
 | 1080p 30 fps H.264 | 9.0% | 4.0% |
+
+A 960×540, 15 fps GIF, plugged in, three 20-second runs: 20.6% and 337 MB in the web
+engine, 3.1% and 162 MB as a converted video. Both include the system's video decoder.
+With a colour effect it stays in the web engine at about 25%.
 
 Rules that keep it low: nothing is layered over the video unless brightness needs it, a
 muted file's sound is not decoded, the 50 ms playhead timer runs only for effects that

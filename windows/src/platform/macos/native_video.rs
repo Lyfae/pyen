@@ -4,7 +4,8 @@
 //! hands decoded frames straight to the window server instead, which costs well under
 //! half the CPU. The page stays in charge: `ui/js/renderer.js` decides what plays and
 //! when, and falls back to a `<video>` for anything this module does not do (colour
-//! filters, bounce, play once, loop fade, frozen frames, WebM).
+//! filters, bounce, play once, loop fade, frozen frames, WebM). GIFs play here as well,
+//! from the copy `gif_video` makes.
 //!
 //! Layers, bottom to top:
 //!   host view (one per wallpaper window, only while it has a video)
@@ -66,8 +67,8 @@ pub struct Look {
 #[derive(Deserialize, Debug)]
 #[serde(tag = "op", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum Op {
-    /// Starts loading a video, hidden and paused. `at` is the first frame, in seconds;
-    /// `fraction` (0..=1 of the length) wins if given.
+    /// Starts loading a video, hidden and paused. `at` is the first frame, in seconds, and
+    /// counts on past the end as the loop would; `fraction` (0..=1 of the length) wins if given.
     Load { id: u32, path: String, at: f64, fraction: Option<f64> },
     Update { id: u32, look: Look },
     /// Crossfades. Showing also puts the video above any other.
@@ -388,8 +389,9 @@ impl Video {
             if self.positioned.is_none() {
                 let last = (duration - 0.05).max(0.0);
                 let at = self.start.1.map_or(self.start.0, |f| f.clamp(0.0, 1.0) * last);
-                // Past the end (or an unknown length) starts from the beginning.
-                self.seek(if at <= last { at } else { 0.0 });
+                let at = at.rem_euclid(duration);
+                // An unknown length starts from the beginning.
+                self.seek(if at.is_finite() { at.min(last) } else { 0.0 });
             }
             // Tracks of later copies load while the first one plays.
             self.drive();
