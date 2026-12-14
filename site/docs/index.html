@@ -53,8 +53,8 @@
     <div class="pitch">
       <p>Pyen plays a video, GIF, image or slideshow on each of your screens, and stops drawing the ones you can&rsquo;t see. Free for Mac and Windows.</p>
       <div class="actions">
-        <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.6.1/Lumina-0.6.1.dmg" data-get="mac">Download for Mac</a>
-        <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.6.1/Lumina_0.6.1_x64-setup.exe" data-get="windows">Download for Windows</a>
+        <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen-0.7.0.dmg" data-get="mac">Download for Mac</a>
+        <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen_0.7.0_x64-setup.exe" data-get="windows">Download for Windows</a>
       </div>
     </div>
 
@@ -273,11 +273,12 @@
       <span class="duel-side" data-side="windows"><b>Windows</b><span data-flap="6" data-duel="windows">5.9%</span></span>
     </div>
     <div class="duel-rows"></div>
-    <p class="duel-note">Two different computers, not a race: the clips were not identical.</p>
+    <p class="duel-note">One PC and one Mac, so not a race. Yours will differ.</p>
   </div>
   <details class="figures" open>
-    <summary>The same numbers as tables</summary>
-    <table id="figures-windows" data-cores="32" data-machine="This PC has the equivalent of 32 (its threads)">
+    <summary>Full numbers, and how we measured</summary>
+    <div class="figures-body">
+    <table id="figures-windows">
       <caption>Windows: Core i9-14900K, RTX 4090, 64 GB</caption>
       <thead><tr><th scope="col">Playing</th><th scope="col">CPU</th><th scope="col">Memory</th><th scope="col">GPU</th></tr></thead>
       <tbody>
@@ -291,22 +292,30 @@
         <tr data-scenario="studio" data-note="The same 4K video, with the Studio window open as well."><th scope="row">Studio open</th><td>8.7%</td><td>263 MB</td><td>20.0%</td></tr>
       </tbody>
     </table>
-    <table id="figures-mac" data-cores="14" data-machine="This Mac has 14">
+    <table id="figures-mac">
       <caption>Mac: MacBook Pro, M4 Pro, 24 GB</caption>
       <thead><tr><th scope="col">Playing</th><th scope="col">CPU</th><th scope="col">Memory</th></tr></thead>
       <tbody>
         <tr data-scenario="idle" data-note="Started fresh with no wallpaper set."><th scope="row">Idle</th><td>0.0%</td><td>12 MB</td></tr>
         <tr data-scenario="image" data-note="One 4K photo. It is drawn once and then left alone."><th scope="row">Image</th><td>0.1%</td><td>177 MB</td></tr>
         <tr data-scenario="slideshow" data-note="Three 4K photos, changing every 10 seconds with a fade."><th scope="row">Slideshow</th><td>2.0%</td><td>203 MB</td></tr>
-        <tr data-scenario="gif" data-note="960 by 540, 15 frames a second. The first time, Pyen turns it into a video, which is far lighter to play. The current download, 0.6.1, does not do this yet: there the same GIF takes 20.6% and 337 MB."><th scope="row">GIF</th><td>3.1%</td><td>162 MB</td></tr>
+        <tr data-scenario="gif" data-note="960 by 540, 15 frames a second. Pyen turns it into a video the first time, so it stays light. With a colour effect it can&rsquo;t, and takes about 25%."><th scope="row">GIF</th><td>3.1%</td><td>162 MB</td></tr>
         <tr data-scenario="video-1080p" data-note="H.264, 30 frames a second, with the Mac&rsquo;s own video decoder counted in."><th scope="row">1080p video</th><td>4.4%</td><td>149 MB</td></tr>
         <tr data-scenario="video-4k" data-note="HEVC, 30 frames a second, with the Mac&rsquo;s own video decoder counted in."><th scope="row">4K video</th><td>5.6%</td><td>292 MB</td></tr>
         <tr data-scenario="paused" data-note="The same 4K video, paused because a window covers all of it. It stays in memory, ready to resume."><th scope="row">Covered</th><td>0.1%</td><td>281 MB</td></tr>
         <tr data-scenario="studio" data-note="The same 4K video, with the Studio window open as well."><th scope="row">Studio open</th><td>17.2%</td><td>534 MB</td></tr>
       </tbody>
     </table>
+    <dl class="services">
+      <div><dt>Runs</dt><dd>Three of 20 seconds each, averaged, in December 2026. One wallpaper on one display.</dd></div>
+      <div><dt>CPU</dt><dd>A share of one core. 100% is one core fully busy.</dd></div>
+      <div><dt>PC</dt><dd>Version 0.7.0 on a 4K display, with other windows over part of it.</dd></div>
+      <div><dt>Mac</dt><dd>Version 0.7.0, plugged in, built-in display, with a window over part of it.</dd></div>
+      <div><dt>GPU</dt><dd>PC only. On a Mac it can&rsquo;t be told apart from macOS itself.</dd></div>
+      <div><dt>Caveat</dt><dd>The two used different tools and clips, so compare them loosely.</dd></div>
+    </dl>
+    </div>
   </details>
-  <p class="foot-note">One computer of each kind, one wallpaper on one display, averaged over three 20-second runs in December 2026. CPU is a share of one core, so 100% would be one core fully busy. The PC ran version 0.7.0 on a 4K display, with other windows open over part of the wallpaper. The Mac ran a test build of the next version, plugged in, on its built-in display, with another window over a third to two thirds of the wallpaper. Some GIFs still play the old way there, such as those with a colour effect, which take about 25%. Turning a GIF into a video is a short burst of work the first time, not counted here. The Mac&rsquo;s GPU use can&rsquo;t be separated from macOS, so it isn&rsquo;t shown. The two were measured with different tools and clips, so don&rsquo;t compare them too closely. Your own numbers will differ.</p>
 </section>
 
 <section class="band" id="studio" aria-labelledby="studio-h">
@@ -344,29 +353,29 @@
     <h2 id="get-h">Two platforms.</h2>
     <p>Free, under the MIT licence. No account, no store, no subscription. Your files stay on your machine.</p>
   </div>
-  <p class="foot-note renamed">Pyen is short for Pye Engine. It was called Lumina until now, and version 0.6.1 still installs under that name.</p>
+  <p class="foot-note renamed">Pyen is short for Pye Engine. It was called Lumina up to version 0.6.1. Pyen keeps your library and settings. On a Mac, delete the old Lumina app after you update.</p>
   <div class="gates">
     <article class="gate" id="mac">
       <div class="board slim"><p class="gate-name" data-flap="7">Mac</p><p class="gate-state" data-flap="12">Download</p></div>
-      <p>Version 0.6.1, a 4 MB disk image. Needs macOS 15 Sequoia or later and Apple Silicon.</p>
-      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.6.1/Lumina-0.6.1.dmg">Download for Mac</a>
+      <p>Version 0.7.0, a 4 MB disk image. Needs macOS 15 Sequoia or later and Apple Silicon.</p>
+      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen-0.7.0.dmg">Download for Mac</a>
       <h3>First launch</h3>
       <ol>
-        <li>Open the disk image and drag Lumina to Applications.</li>
-        <li>Open Lumina. It isn&rsquo;t notarized by Apple yet, so macOS may block it.</li>
+        <li>Open the disk image and drag Pyen to Applications.</li>
+        <li>Open Pyen. It isn&rsquo;t notarized by Apple yet, so macOS may block it.</li>
         <li>If it does, go to System Settings, Privacy &amp; Security, and click Open Anyway.</li>
       </ol>
       <p class="tested">Tested on one Mac with its built-in display. Several displays on a Mac have not been tested yet.</p>
     </article>
     <article class="gate" id="windows">
       <div class="board slim"><p class="gate-name" data-flap="7">Windows</p><p class="gate-state" data-flap="12">Download</p></div>
-      <p>Version 0.6.1, a 1.5 MB installer. Needs 64-bit Windows 11.</p>
-      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.6.1/Lumina_0.6.1_x64-setup.exe">Download for Windows</a>
+      <p>Version 0.7.0, a 1.5 MB installer. Needs 64-bit Windows 11.</p>
+      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen_0.7.0_x64-setup.exe">Download for Windows</a>
       <h3>First launch</h3>
       <ol>
         <li>Run the installer. It isn&rsquo;t code-signed yet, so SmartScreen may warn you.</li>
         <li>If it does, click More info, then Run anyway.</li>
-        <li>Open Lumina from the Start menu, then click its icon in the notification area.</li>
+        <li>Open Pyen from the Start menu, then click its icon in the notification area.</li>
       </ol>
       <p class="tested">Tested on one Windows 11 PC. Videos play if WebView2 supports their codec.</p>
     </article>
@@ -378,7 +387,7 @@
 <footer class="plate foot">
   <span>Pyen is open source under the MIT licence.</span>
   <span>Every wallpaper on this page is demo media drawn in code.</span>
-  <a href="https://github.com/Lyfae/Lumina">github.com/Lyfae/Lumina</a>
+  <a href="https://github.com/Lyfae/Lumina">Source on GitHub</a>
 </footer>
 </body>
 </html>

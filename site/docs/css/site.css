@@ -887,18 +887,23 @@ h2 {
 .readings dd {
   margin: 0;
 }
-/* One processor core as a bar of a hundred slats. */
+/* One processor core as a thousand tiles, filled column by column. */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(100, 1fr);
+  grid-template-rows: repeat(10, auto);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 2px;
   margin-top: clamp(1.25rem, 3.5cqi, 2.25rem);
 }
 .tiles i {
-  height: clamp(2.5rem, 7cqi, 4.5rem);
+  aspect-ratio: 1;
   border-radius: 1px;
-  background: linear-gradient(var(--amber) 0 0) 0 0 / var(--lit, 0%) 100% no-repeat var(--flap);
-  transition: background-size 0.25s var(--ease);
+  background: var(--flap);
+  transition: background-color 0.2s;
+}
+.tiles i.on {
+  background: var(--amber);
 }
 .tiles-note {
   margin: 0.8rem 0 0;
@@ -1129,15 +1134,49 @@ h2 {
   font-size: 0.9375rem;
 }
 .figures {
-  margin-top: 1.5rem;
+  margin-top: clamp(0.75rem, 2vw, 1.5rem);
+  border: 1px solid var(--steel-edge);
+  border-radius: 5px;
+  background: var(--panel);
 }
 .figures summary {
-  width: fit-content;
-  padding: 0.4rem 0;
-  font: 600 1.0625rem/1.2 var(--condensed);
-  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(0.75rem, 1.6vw, 1.25rem);
+  font: 600 1.125rem/1.2 var(--condensed);
+  letter-spacing: 0.06em;
+  list-style: none;
   text-transform: uppercase;
   cursor: pointer;
+}
+.figures summary::-webkit-details-marker {
+  display: none;
+}
+.figures summary::after {
+  content: "+";
+  color: var(--amber);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.figures[open] summary::after {
+  content: "\2212";
+}
+.figures summary:hover {
+  background: var(--flap-low);
+}
+.figures-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+  padding: 0 clamp(0.75rem, 1.6vw, 1.25rem) 1.5rem;
+}
+.figures .services {
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+  column-gap: clamp(1.5rem, 4vw, 4rem);
 }
 .figures caption {
   padding: 0.75rem 0 0.25rem;
@@ -1404,9 +1443,12 @@ h3 {
     grid-template-columns: 1fr 1fr;
   }
   .tiles {
+    grid-template-rows: repeat(20, auto);
     gap: 1px;
   }
-  .versus-row {
+  .versus-row,
+  .figures-body,
+  .figures .services {
     grid-template-columns: minmax(0, 1fr);
   }
   .duel-board {

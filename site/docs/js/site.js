@@ -340,7 +340,7 @@ const measured = Object.fromEntries(
       const [label, cpu, memory, gpu = ''] = [...tr.cells].map((cell) => cell.textContent.trim());
       return [tr.dataset.scenario, { note: tr.dataset.note, label, cpu, memory, gpu }];
     });
-    return [name, { cores: Number(table.dataset.cores), machine: table.dataset.machine, items: new Map(items) }];
+    return [name, { items: new Map(items) }];
   }),
 );
 const usage = document.querySelector('.usage');
@@ -351,27 +351,25 @@ const reading = (name) => rowOf(usage.querySelector(`[data-reading="${name}"]`))
 let system = here || 'windows';
 let scenario = 'video-4k';
 
-// A bar of a hundred slats is one core, like the figure above it; Pyen lights its share.
+// A thousand tiles are one core, like the figure above them, so a tile is 0.1%: the
+// smallest step the figure has. They fill column by column; ten make 1%.
 const tiles = usage.querySelector('.tiles');
-for (let i = 0; i < 100; i++) tiles.append(document.createElement('i'));
-function lightTiles(share) {
-  for (let i = 0; i < 100; i++) {
-    const tile = tiles.children[i];
-    tile.style.setProperty('--lit', `${Math.max(0, Math.min(1, share - i)) * 100}%`);
-    tile.style.transitionDelay = `${i * 8}ms`;
-  }
+for (let i = 0; i < 1000; i++) tiles.append(document.createElement('i'));
+function lightTiles(count) {
+  [...tiles.children].forEach((tile, i) => {
+    tile.classList.toggle('on', i < count);
+    tile.style.transitionDelay = i < count ? `${Math.floor(i / 10) * 12}ms` : '0ms';
+  });
 }
 
 function read({ aloud = false } = {}) {
-  const { items, cores, machine } = measured[system];
+  const { items } = measured[system];
   const figure = items.get(scenario);
   for (const name of ['cpu', 'memory', 'gpu']) reading(name).set(figure[name], { even: true });
   usage.querySelector('[data-gpu]').hidden = !figure.gpu;
-  const share = parseFloat(figure.cpu);
-  lightTiles(share);
-  const whole = share / cores;
-  const part = share === 0 ? 'next to nothing' : whole < 0.05 ? 'less than 0.1%' : `about ${whole.toFixed(1)}%`;
-  usage.querySelector('.tiles-note').textContent = `The bar is one processor core. ${machine}, so this is ${part} of the whole processor.`;
+  const count = Math.round(parseFloat(figure.cpu) * 10);
+  lightTiles(count);
+  usage.querySelector('.tiles-note').textContent = `1,000 tiles make one processor core. Pyen is using ${count || 'none'} of them.`;
   usageNote.textContent = figure.note;
   for (const key of usageKeys.children) key.setAttribute('aria-pressed', String(key.dataset.scenario === scenario));
   for (const row of duelRows.children) row.setAttribute('aria-pressed', String(row.dataset.scenario === scenario));

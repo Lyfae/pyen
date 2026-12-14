@@ -27,14 +27,12 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Each release
 
-- The Mac figures in Resources come from an unreleased build with light GIFs. When it ships, drop the 0.6.1 comparison from the Mac GIF note and "a test build of the next version" from the footnote.
-- The download links, version and file sizes in `docs/index.html` name v0.6.1. Update them when a new version ships.
+- The download links, version and file sizes in `docs/index.html` name v0.7.0. Update them when a new version ships.
 - Claims to recheck against the release notes: the pause table, "tested on" lines, signing steps.
 
 ## Name
 
-- The product is being renamed from Lumina to Pyen (short for Pye Engine, after the owner's PyeGuy name). The site is meant for pyen.app.
-- The app, its installers and the GitHub repo are still called Lumina. Until a Pyen release ships, the first-launch steps and the note above the downloads say so. Remove that note, and fix the steps and links, with that release.
+- The product was renamed from Lumina to Pyen (short for Pye Engine, after the owner's PyeGuy name) in 0.7.0. The site is at pyen.app; the GitHub repo is still Lyfae/Lumina.
 
 ## Unresolved
 
