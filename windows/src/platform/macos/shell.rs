@@ -6,6 +6,7 @@
 use std::path::{Path, PathBuf};
 
 pub const AUTOSTART_FLAG: &str = "--autostart";
+// These ids keep the app's old name, like its bundle identifier, so data and entries carry over.
 const AGENT_LABEL: &str = "com.lyfae.lumina.autostart";
 
 fn agent_path() -> Option<PathBuf> {
@@ -46,6 +47,20 @@ pub fn autostart_enabled() -> bool {
     agent_path().is_some_and(|p| p.is_file())
 }
 
+/// True for a sign-in entry that starts the app under its old name, Lumina.
+fn starts_old_app(plist: &str) -> bool {
+    plist.contains("/Contents/MacOS/Lumina</string>")
+}
+
+/// Points a sign-in entry made by Lumina at this app. The entry holds a full path, and
+/// that path ends in the old name.
+pub fn adopt_old_autostart() {
+    let old = agent_path().and_then(|p| std::fs::read_to_string(p).ok()).is_some_and(|t| starts_old_app(&t));
+    if old {
+        let _ = set_autostart(true);
+    }
+}
+
 pub fn set_autostart(enabled: bool) -> Result<(), String> {
     let path = agent_path().ok_or("could not find your home folder")?;
     if !enabled {
@@ -55,9 +70,9 @@ pub fn set_autostart(enabled: bool) -> Result<(), String> {
         };
     }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let exe = exe.to_str().ok_or("could not resolve the Lumina executable path")?;
+    let exe = exe.to_str().ok_or("could not resolve the Pyen executable path")?;
     if is_temporary_location(exe) {
-        return Err("Move Lumina to the Applications folder first".into());
+        return Err("Move Pyen to the Applications folder first".into());
     }
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -81,14 +96,20 @@ mod tests {
 
     #[test]
     fn plist_escapes_the_path_and_passes_the_flag() {
-        let plist = agent_plist("/Apps/A & B/Lumina");
-        assert!(plist.contains("<string>/Apps/A &amp; B/Lumina</string><string>--autostart</string>"));
+        let plist = agent_plist("/Apps/A & B/Pyen");
+        assert!(plist.contains("<string>/Apps/A &amp; B/Pyen</string><string>--autostart</string>"));
+    }
+
+    #[test]
+    fn only_entries_for_the_old_name_are_adopted() {
+        assert!(starts_old_app(&agent_plist("/Applications/Lumina.app/Contents/MacOS/Lumina")));
+        assert!(!starts_old_app(&agent_plist("/Applications/Pyen.app/Contents/MacOS/Pyen")));
     }
 
     #[test]
     fn disk_image_and_translocated_copies_are_refused() {
-        assert!(is_temporary_location("/Volumes/Lumina/Lumina.app/Contents/MacOS/Lumina"));
-        assert!(is_temporary_location("/private/var/folders/x/AppTranslocation/y/d/Lumina.app"));
-        assert!(!is_temporary_location("/Applications/Lumina.app/Contents/MacOS/Lumina"));
+        assert!(is_temporary_location("/Volumes/Pyen/Pyen.app/Contents/MacOS/Pyen"));
+        assert!(is_temporary_location("/private/var/folders/x/AppTranslocation/y/d/Pyen.app"));
+        assert!(!is_temporary_location("/Applications/Pyen.app/Contents/MacOS/Pyen"));
     }
 }

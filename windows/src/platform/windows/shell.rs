@@ -9,7 +9,9 @@ use windows::Win32::System::Registry::{
 };
 
 const RUN_KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-const VALUE: PCWSTR = w!("Lumina");
+const VALUE: PCWSTR = w!("Pyen");
+/// The entry's name up to 0.6.1, when the app was called Lumina.
+const OLD_VALUE: PCWSTR = w!("Lumina");
 pub const AUTOSTART_FLAG: &str = "--autostart";
 
 fn command_line() -> Option<String> {
@@ -17,19 +19,31 @@ fn command_line() -> Option<String> {
     Some(format!("\"{}\" {}", exe.display(), AUTOSTART_FLAG))
 }
 
-pub fn autostart_enabled() -> bool {
+fn has_entry(value: PCWSTR) -> bool {
     let mut size = 0u32;
     unsafe {
-        RegGetValueW(HKEY_CURRENT_USER, RUN_KEY, VALUE, RRF_RT_REG_SZ, None, None, Some(&mut size))
+        RegGetValueW(HKEY_CURRENT_USER, RUN_KEY, value, RRF_RT_REG_SZ, None, None, Some(&mut size))
             .is_ok()
             && size > 2
+    }
+}
+
+pub fn autostart_enabled() -> bool {
+    has_entry(VALUE)
+}
+
+/// Moves a sign-in entry made under the old name to this app, so a copy that was not
+/// put in place by the installer does not keep starting the old one.
+pub fn adopt_old_autostart() {
+    if has_entry(OLD_VALUE) && (autostart_enabled() || set_autostart(true).is_ok()) {
+        let _ = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, OLD_VALUE) };
     }
 }
 
 pub fn set_autostart(enabled: bool) -> Result<(), String> {
     unsafe {
         if enabled {
-            let command = command_line().ok_or("could not resolve the Lumina executable path")?;
+            let command = command_line().ok_or("could not resolve the Pyen executable path")?;
             let wide = HSTRING::from(command);
             let bytes = (wide.len() + 1) * 2;
             RegSetKeyValueW(

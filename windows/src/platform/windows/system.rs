@@ -66,7 +66,7 @@ thread_local! {
 }
 
 /// Starts the watcher thread. `sampling` gates the once-a-second coverage sample:
-/// keep it false while no wallpaper is live so an idle Lumina does no periodic work
+/// keep it false while no wallpaper is live so an idle Pyen does no periodic work
 /// beyond one cheap timer message.
 pub fn start(sampling: Arc<AtomicBool>, callback: impl Fn(SysEvent) + Send + 'static) {
     std::thread::Builder::new()
@@ -78,7 +78,7 @@ pub fn start(sampling: Arc<AtomicBool>, callback: impl Fn(SysEvent) + Send + 'st
 fn run(sampling: Arc<AtomicBool>, callback: Rc<dyn Fn(SysEvent)>) {
     unsafe {
         let Ok(module) = GetModuleHandleW(None) else { return };
-        let class_name = w!("LuminaSystemWatcher");
+        let class_name = w!("PyenSystemWatcher");
         let class = WNDCLASSW {
             lpfnWndProc: Some(wnd_proc),
             hInstance: module.into(),
@@ -92,7 +92,7 @@ fn run(sampling: Arc<AtomicBool>, callback: Rc<dyn Fn(SysEvent)>) {
         let Ok(hwnd) = CreateWindowExW(
             WS_EX_TOOLWINDOW,
             class_name,
-            w!("Lumina"),
+            w!("Pyen"),
             WS_POPUP,
             0,
             0,
@@ -337,7 +337,7 @@ unsafe extern "system" fn cover_enum_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
     let class = class_name(hwnd);
     if matches!(
         class.as_str(),
-        "Progman" | "WorkerW" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd" | "LuminaSystemWatcher"
+        "Progman" | "WorkerW" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd" | "PyenSystemWatcher"
     ) {
         return BOOL(1);
     }

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="windows/icons/icon.png" width="160" height="160" alt="Lumina Studio">
+  <img src="windows/icons/icon.png" width="160" height="160" alt="Pyen Studio">
 </p>
 
-<h1 align="center">Lumina Studio</h1>
+<h1 align="center">Pyen Studio</h1>
 
 <p align="center">
   <strong>Live wallpapers for Mac and Windows — every display, your way.</strong>
@@ -21,9 +21,11 @@
 
 ---
 
-Lumina lives in your menu bar (Mac) or notification area (Windows) and turns each display into its own canvas. Drop in a video, GIF, or photo slideshow, preview it live, then apply when it looks right — with ambient music and battery-smart playback that knows when to pause.
+Pyen lives in your menu bar (Mac) or notification area (Windows) and turns each display into its own canvas. Drop in a video, GIF, or photo slideshow, preview it live, then apply when it looks right — with ambient music and battery-smart playback that knows when to pause.
 
 No subscription. No account. Just your wallpapers.
+
+Pyen is short for Pye Engine. Up to version 0.6.1 it was called Lumina, and this repository still has that name. Website: [pyen.app](https://pyen.app)
 
 ---
 
@@ -31,16 +33,16 @@ No subscription. No account. Just your wallpapers.
 
 ### Mac
 
-1. Download **[Lumina from Releases](https://github.com/Lyfae/Lumina/releases/latest)** (`Lumina-x.y.z.dmg`)
-2. Open the DMG and drag **Lumina** into **Applications**
-3. Open Lumina — you’ll see it in the menu bar (no Dock icon)
+1. Download **[Pyen from Releases](https://github.com/Lyfae/Lumina/releases/latest)** (`Pyen-x.y.z.dmg`)
+2. Open the DMG and drag **Pyen** into **Applications**
+3. Open Pyen — you’ll see it in the menu bar (no Dock icon)
 
-**First launch tip:** if macOS blocks the app, right-click **Lumina** → **Open**, or allow it under **System Settings → Privacy & Security**.
+**First launch tip:** if macOS blocks the app, right-click **Pyen** → **Open**, or allow it under **System Settings → Privacy & Security**.
 
 ### Windows
 
-1. Download **[Lumina from Releases](https://github.com/Lyfae/Lumina/releases/latest)** (`Lumina_x.y.z_x64-setup.exe`) and run it
-2. Open **Lumina** from the Start menu. It appears in the notification area; click its icon to open Studio
+1. Download **[Pyen from Releases](https://github.com/Lyfae/Lumina/releases/latest)** (`Pyen_x.y.z_x64-setup.exe`) and run it
+2. Open **Pyen** from the Start menu. It appears in the notification area; click its icon to open Studio
 
 **First launch tip:** the installer is not code-signed, so Windows SmartScreen may warn you. Click **More info → Run anyway**.
 
@@ -52,13 +54,13 @@ cd Lumina\windows
 cargo build --release
 ```
 
-Then run `target\release\Lumina.exe`. Details, limits and what has been tested are in the [Windows README](windows/README.md).
+Then run `target\release\Pyen.exe`. Details, limits and what has been tested are in the [Windows README](windows/README.md).
 
 ---
 
 ## Get started
 
-1. Click the Lumina icon in the menu bar (Mac) or notification area (Windows) to open **Lumina Studio**
+1. Click the Pyen icon in the menu bar (Mac) or notification area (Windows) to open **Pyen Studio**
 2. Pick a display
 3. Add a video, GIF, or image to your library
 4. Click a thumbnail to preview it

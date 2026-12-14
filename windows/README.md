@@ -1,12 +1,16 @@
-# Lumina for Windows and macOS
+# Pyen for Windows and macOS
 
-The Rust build of Lumina Studio (the folder keeps its original name): video, GIF, image and slideshow wallpapers on every
+The Rust build of Pyen Studio (the folder keeps its original name): video, GIF, image and slideshow wallpapers on every
 display, behind your desktop icons, with ambient music and playback that pauses itself
 when nobody can see it.
 
 It started as the Windows app and now also builds for macOS, where it is meant to
 replace the older Swift app in `Sources/Lumina`. Everything is shared except the
 files in `src/platform/<system>`.
+
+It was called Lumina up to 0.6.1. Some names stay as they were so that nothing is lost in
+an update: the app identifier `com.lyfae.lumina` (the data folder is named after it), the
+`lumina.*` keys in the UI's local storage, and the `LUMINA_*` variables used by the checks.
 
 ## Requirements
 
@@ -24,13 +28,15 @@ cargo run            # debug build
 cargo build --release
 ```
 
-The release executable is `target\release\Lumina.exe`. It is self-contained (the UI is
+The release executable is `target\release\Pyen.exe`. It is self-contained (the UI is
 embedded) and can be copied anywhere.
 
 To produce an installer, use the Tauri CLI: `cargo install tauri-cli --version "^2"`,
 then `cargo tauri build`. That writes an NSIS installer under `target\release\bundle`.
+`installer/hooks.nsh` makes it remove an installed Lumina first, keeping the library and
+settings and carrying over Launch at sign-in.
 
-Lumina lives in the notification area (system tray). Left-click the icon for Studio;
+Pyen lives in the notification area (system tray). Left-click the icon for Studio;
 right-click for Music Widget, Pause Wallpapers and Quit.
 
 ## Build and run on macOS
@@ -40,7 +46,7 @@ Needs macOS 15 or later, Rust 1.87+ and the Xcode Command Line Tools.
 ```bash
 cd windows
 cargo run                          # debug build
-npx @tauri-apps/cli@2 build        # Lumina.app and a DMG in target/release/bundle
+npx @tauri-apps/cli@2 build        # Pyen.app and a DMG in target/release/bundle
 ```
 
 `tauri.macos.conf.json` holds the Mac version number and bundle settings. The build is
@@ -58,7 +64,7 @@ What differs on macOS:
 | Video | Looping MP4, MOV and M4V files play in AVPlayer (`src/platform/macos/native_video.rs`), drawn above the page. WebM, colour effects, bounce, play once, loop fade and frozen frames use the web engine, as on Windows. Switching between the two keeps the position. |
 | Formats | Decoded by AVFoundation or WebKit. Tested: H.264 MP4, HEVC MOV, VP9 WebM, GIF, HEIC, TIFF. MKV is refused. |
 | Data | `~/Library/Application Support/com.lyfae.lumina`. On first launch the library, music and pinned wallpapers of the Swift app are copied over (`src/platform/macos/old_app.rs`); its settings are not, and its own data is only read. |
-| Protected folders | macOS asks before Lumina may read Desktop, Documents, Downloads or external drives. |
+| Protected folders | macOS asks before Pyen may read Desktop, Documents, Downloads or external drives. |
 
 Tested on one Mac (Apple Silicon, macOS 27, built-in display): the checks below, pause
 and resume behind zoomed and fullscreen-size windows, and restoring a kept wallpaper at launch.
@@ -67,7 +73,7 @@ Not exercised: more than one display, plugging displays in and out, lock, sleep,
 
 ### Video power use on macOS
 
-CPU of every Lumina process together, in percent of one core, on an M4 Pro (average of
+CPU of every Pyen process together, in percent of one core, on an M4 Pro (average of
 three 24-second runs each, December 2026):
 
 | Clip | Web engine | AVPlayer |
@@ -81,7 +87,7 @@ need it, and AVPlayer may not keep the display awake.
 
 ### Video power use on Windows
 
-Every Lumina process together (the app and its WebView2 processes), in percent of one
+Every Pyen process together (the app and its WebView2 processes), in percent of one
 core, on an RTX 4090 desktop with Windows 11 build 26300, one video wallpaper on a
 3840×2160 display, Studio closed (average of three 20-second runs each, December 2026):
 
@@ -136,7 +142,7 @@ Deliberate:
 - **Preview first, for real.** Clicking a library item stages it in the preview.
   Nothing reaches the desktop until Apply (or a double-click). In the Swift app a click applies
   immediately.
-- **Pause when covered.** Windows has no "fullscreen space", so Lumina pauses a display
+- **Pause when covered.** Windows has no "fullscreen space", so Pyen pauses a display
   when a maximized or fullscreen window covers it. Configurable: never, fullscreen
   only, or maximized and fullscreen.
 - **Crop behaves the same for video and images**, and Fit/Stretch still work with a
@@ -181,9 +187,10 @@ and resolution changes, lock, display-off, battery saver, sleep/resume, the tray
 and real drag-and-drop onto Studio. Resuming after the covering window is restored was
 not observed on the desktop. Desktop icons
 were hidden on the test machine, so "behind the icons" was verified by capturing the
-desktop layer, not by seeing icons on top. The 0.6.1 installer
-was run over 0.6.0, kept the library, played a 4K wallpaper and was uninstalled, on this
-machine only. It is not code-signed.
+desktop layer, not by seeing icons on top. The 0.7.0 installer
+was run over an installed and running Lumina 0.6.1 with a small library and Launch at
+sign-in on: Lumina was closed and removed, the library file was unchanged, and the
+sign-in entry pointed to Pyen. This was a silent install, on this machine only. It is not code-signed.
 
 ## Design
 
@@ -221,9 +228,9 @@ node checks/logic.mjs          # crop maths, layout, version compare, accent con
 End-to-end, against a running debug build with a throwaway profile:
 
 ```powershell
-python checks/make_media.py C:\temp\lumina-media      # needs opencv-python, pillow
-$env:LUMINA_DATA_DIR = 'C:\temp\lumina-profile'; cargo run
-node checks/e2e.mjs C:\temp\lumina-media              # 31 checks, in another terminal
+python checks/make_media.py C:\temp\pyen-media      # needs opencv-python, pillow
+$env:LUMINA_DATA_DIR = 'C:\temp\pyen-profile'; cargo run
+node checks/e2e.mjs C:\temp\pyen-media              # 31 checks, in another terminal
 node checks/ui-flows.mjs                              # 39 checks driven through the UI itself (same running build)
 # $env:LUMINA_TEST_DISPLAYS = '2' keeps the test wallpapers on display 2 only
 ```

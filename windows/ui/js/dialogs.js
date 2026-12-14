@@ -8,6 +8,11 @@ import {
 import { ensureThumbnails, offThumbnails, thumbUrl } from './thumbs.js';
 
 const CHANGELOG = [
+  ['0.7.0', [
+    'Lumina is now Pyen, short for Pye Engine. Your library, wallpapers, music and settings stay as they are.',
+    'A new app icon: a gold P with a play mark.',
+    'A new home on the web: pyen.app.',
+  ]],
   IS_MAC ? ['0.6.1', [
     'A zoomed window is no longer mistaken for a fullscreen one on some displays.',
     'When the earlier app\'s library is brought over, a wallpaper kept for a display that is unplugged waits for that display.',
@@ -72,7 +77,7 @@ export function openSettings() {
       section(
         'Appearance',
         h('div.field', h('label', 'Theme'), segmented([['system', 'Match System'], ['light', 'Light'], ['dark', 'Dark']], ui.theme || 'system', (v) => setUi({ theme: v }))),
-        h('div.small.muted', "Controls Lumina's windows, not the wallpaper itself."),
+        h('div.small.muted', "Controls Pyen's windows, not the wallpaper itself."),
         h(
           'div.field',
           h('label', 'Accent Color'),
@@ -102,7 +107,7 @@ export function openSettings() {
       ),
       section(
         'General',
-        settingRow('Launch at sign-in', IS_MAC ? 'Start Lumina in the menu bar when you log in.' : 'Start Lumina in the tray when you sign in to Windows.',
+        settingRow('Launch at sign-in', IS_MAC ? 'Start Pyen in the menu bar when you log in.' : 'Start Pyen in the tray when you sign in to Windows.',
           toggle(app.snapshot.autostart, async (v) => {
             await call('set_autostart', { enabled: v });
             app.snapshot.autostart = v;
@@ -129,7 +134,7 @@ export function openSettings() {
       ),
       section(
         'About',
-        settingRow(`Lumina ${app.snapshot.version}`, 'Version, status and changelog.', h('button.btn', { onclick: openAbout }, 'Version & Status')),
+        settingRow(`Pyen ${app.snapshot.version}`, 'Version, status and changelog.', h('button.btn', { onclick: openAbout }, 'Version & Status')),
         settingRow('Updates', 'Opens the release page in your browser if there is one.',
           h('button.btn', { onclick: () => checkForUpdates(true) }, 'Check for Updates')),
       ),
@@ -140,7 +145,7 @@ export function openSettings() {
 
 // ---- updates -------------------------------------------------------------------
 
-/// Asks GitHub for the latest release. Only the version number is read; Lumina never
+/// Asks GitHub for the latest release. Only the version number is read; Pyen never
 /// downloads or runs anything. A release counts only if it ships an installer for this system.
 export async function checkForUpdates(interactive) {
   try {
@@ -157,7 +162,7 @@ export async function checkForUpdates(interactive) {
     const hasBuild = (release.assets || []).some((a) => installer.test(String(a.name || '')));
     if (hasBuild && isNewerVersion(version, app.snapshot.version)) {
       app.update = { version };
-      if (interactive) toast(`Lumina ${version} is available`);
+      if (interactive) toast(`Pyen ${version} is available`);
     } else {
       app.update = null;
       if (interactive) toast("You're up to date");
@@ -183,11 +188,11 @@ export function openAbout() {
     `Library: ${app.snapshot.data.library.length} items · Music: ${app.snapshot.data.music.tracks.length} tracks`,
   );
   openModal({
-    title: 'About Lumina',
+    title: 'About Pyen',
     width: '34rem',
     body: [
       h('div.about-hero', h('div.brand-tile.big', h('img', { src: 'assets/app-icon.png', alt: '' })),
-        h('div.col', h('div.title', 'Lumina Studio'), h('div', { style: { color: 'var(--accent-text)' } }, `Version ${app.snapshot.version} for ${IS_MAC ? 'Mac' : 'Windows'}`),
+        h('div.col', h('div.title', 'Pyen Studio'), h('div', { style: { color: 'var(--accent-text)' } }, `Version ${app.snapshot.version} for ${IS_MAC ? 'Mac' : 'Windows'}`),
           h('div.small.muted', 'Live wallpapers for every display. Free, fast, and battery-friendly.'))),
       h('pre.status-card', lines.join('\n')),
       h('h3', 'Changelog'),
@@ -206,7 +211,7 @@ export function openOnboarding() {
   const done = () => saveSettings({ hasShownOnboarding: true });
   const point = (name, title, text) => h('div.row.onboard-point', icon(name), h('div.col', h('strong', title), h('span.muted', text)));
   const dialog = openModal({
-    title: 'Welcome to Lumina Studio',
+    title: 'Welcome to Pyen Studio',
     width: '30rem',
     onClose: done,
     body: [
@@ -214,7 +219,7 @@ export function openOnboarding() {
       point('pause', 'Designed to stay out of the way', IS_MAC ? 'Playback pauses behind zoomed or fullscreen apps, on lock, and in Low Power Mode.' : 'Playback pauses behind maximized or fullscreen apps, on lock, and in battery saver.'),
       point('sliders', 'You stay in control', 'Stage crop, speed, scaling and effects in the preview, then Apply to Wallpaper when it looks right.'),
       point('display', 'Every display, independently', 'Different wallpapers per monitor, synced playback, or slideshows with Ken Burns motion.'),
-      point('pin', 'Keep on startup', 'Turn it on for wallpapers you want back every time Lumina starts.'),
+      point('pin', 'Keep on startup', 'Turn it on for wallpapers you want back every time Pyen starts.'),
     ],
     footer: [h('button.btn.primary', { onclick: () => dialog.close() }, 'Get Started')],
   });

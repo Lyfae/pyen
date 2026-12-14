@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { connect, sleep, targets } from './cdp.mjs';
 
-const dir = mkdtempSync(join(tmpdir(), 'lumina-native-'));
+const dir = mkdtempSync(join(tmpdir(), 'pyen-native-'));
 const clip = (name, input, ...more) => {
   const file = join(dir, name);
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', input, ...more, '-pix_fmt', 'yuv420p', file]);

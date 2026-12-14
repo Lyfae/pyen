@@ -52,7 +52,7 @@ pub struct Runtime {
     pub playback: BTreeMap<String, Playback>,
     /// Monitor id -> problem reported by its surface (load failure, stalling).
     pub health: BTreeMap<String, String>,
-    /// Lower-cased absolute paths the user has explicitly handed to Lumina.
+    /// Lower-cased absolute paths the user has explicitly handed to Pyen.
     pub authorized: HashSet<String>,
     pub generation: u64,
     /// Wall-clock origin (Unix ms) that synced displays derive their position from.
@@ -474,7 +474,7 @@ impl Core {
         let label = format!("wall-{generation}");
         store::trace(&format!("create surface {label} for {}", monitor.name));
         let builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("wallpaper.html".into()))
-            .title("Lumina Wallpaper")
+            .title("Pyen Wallpaper")
             .decorations(false)
             .shadow(false)
             .resizable(false)

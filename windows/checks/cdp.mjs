@@ -1,6 +1,6 @@
-// Drives a debug build of Lumina from Node.
+// Drives a debug build of Pyen from Node.
 // On Windows, debug builds expose WebView2's DevTools on 127.0.0.1:9223 and this is a
-// minimal DevTools client. On macOS the same port is Lumina's own debug bridge
+// minimal DevTools client. On macOS the same port is Pyen's own debug bridge
 // (src/debug_bridge.rs).
 // Release builds expose neither.
 //

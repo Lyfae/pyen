@@ -2,7 +2,7 @@
 //! desktop icons, in front of the system wallpaper.
 //!
 //! macOS supports this directly: a borderless window at the desktop window level. There
-//! is no shell window to parent to and nothing outside Lumina can destroy our surfaces,
+//! is no shell window to parent to and nothing outside Pyen can destroy our surfaces,
 //! so the "host" the shared code tracks is a constant that is always alive.
 //!
 //! `attach` and `position` touch AppKit and must run on the main thread, which is where

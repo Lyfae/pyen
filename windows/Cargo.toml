@@ -1,7 +1,7 @@
 [package]
-name = "lumina"
-version = "0.6.1"
-description = "Lumina Studio - live wallpapers for Windows and macOS"
+name = "pyen"
+version = "0.7.0"
+description = "Pyen Studio - live wallpapers for Windows and macOS"
 edition = "2021"
 rust-version = "1.87"
 license = "MIT"
@@ -9,7 +9,7 @@ publish = false
 resolver = "3"
 
 [[bin]]
-name = "Lumina"
+name = "Pyen"
 path = "src/main.rs"
 
 [build-dependencies]

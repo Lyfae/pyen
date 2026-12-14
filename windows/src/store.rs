@@ -22,7 +22,7 @@ pub fn now_secs() -> u64 {
 }
 
 pub fn log(message: &str) {
-    eprintln!("[lumina] {message}");
+    eprintln!("[pyen] {message}");
 }
 
 /// Verbose tracing of surface and event activity, on when LUMINA_TRACE is set.
