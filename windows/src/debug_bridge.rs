@@ -1,4 +1,4 @@
-//! Lets the scripts in `checks/` run JavaScript in Lumina's windows. WebKit has no
+//! Lets the scripts in `checks/` run JavaScript in Pyen's windows. WebKit has no
 //! DevTools port like the one WebView2 opens, so debug builds on macOS serve a tiny
 //! stand-in on 127.0.0.1:9223. Not compiled into release builds.
 //!

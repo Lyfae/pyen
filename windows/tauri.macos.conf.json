@@ -1,11 +1,11 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "bundle": {
     "targets": ["app", "dmg"],
     "icon": ["icons/icon.icns"],
     "category": "Utility",
-    "copyright": "Copyright © 2026 Lumina Contributors. MIT License.",
+    "copyright": "Copyright © 2026 Pyen Contributors. MIT License.",
     "shortDescription": "Live wallpapers for Mac",
     "macOS": {
       "minimumSystemVersion": "15.0",

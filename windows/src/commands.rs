@@ -407,7 +407,7 @@ pub fn thumbnails(
         .into_iter()
         .take(2000)
         .map(|path| {
-            // Only files the user gave Lumina are looked at.
+            // Only files the user gave Pyen are looked at.
             let cached = Some(&path)
                 .filter(|p| core.is_authorized(p))
                 .and_then(|p| thumb_file(&core, p))

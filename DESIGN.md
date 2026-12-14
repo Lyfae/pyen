@@ -1,5 +1,5 @@
 ---
-name: Lumina Studio
+name: Pyen Studio
 description: Your displays, hung on a gallery wall at true relative size, each with a wall label saying what is on view.
 colors:
   # The accent. Gold is the default of nine fixed, user-selectable hues.
@@ -214,7 +214,7 @@ components:
     padding: "0.05rem 0.35rem"
 ---
 
-# Design System: Lumina Studio
+# Design System: Pyen Studio
 
 ## Overview
 

@@ -1,4 +1,4 @@
-// Lumina Studio, "The Hang": the window is a gallery wall. Each display hangs on it
+// Pyen Studio, "The Hang": the window is a gallery wall. Each display hangs on it
 // as a framed work at its true relative size with a wall label underneath. The
 // Library is a tray along the bottom and Adjust is a sheet that opens on request.
 
@@ -35,10 +35,10 @@ function buildShell() {
   el.music = h('div.music', { hidden: true, role: 'dialog', 'aria-label': 'Ambient music' });
   el.top = h(
     'header.topbar',
-    h('h1.title', 'Lumina Studio'),
+    h('h1.title', 'Pyen Studio'),
     el.musicChip,
     el.pauseBtn,
-    h('button.icon-btn', { title: 'About Lumina', onclick: openAbout }, icon('info')),
+    h('button.icon-btn', { title: 'About Pyen', onclick: openAbout }, icon('info')),
     h('button.icon-btn', { title: 'Settings', onclick: openSettings }, icon('settings')),
     el.music,
   );
@@ -108,7 +108,7 @@ function renderBanners() {
       h(
         'div.banner',
         icon('info'),
-        h('div.grow', `Lumina ${app.update.version} is available. You are on ${app.snapshot.version}.`),
+        h('div.grow', `Pyen ${app.update.version} is available. You are on ${app.snapshot.version}.`),
         h('button.btn', { onclick: () => call('open_external', { target: 'releases' }) }, 'View release'),
         h('button.icon-btn', { title: 'Dismiss', onclick: () => { app.update = null; renderBanners(); } }, icon('close')),
       ),
@@ -337,7 +337,7 @@ async function removeFromLibrary(item) {
   const clearing = live.filter((m) => wouldClearDisplay(item.path, m));
   const inSlideshow = live.filter((m) => !wouldClearDisplay(item.path, m));
   const displays = (list) => list.map((m) => m.index + 1).join(', ');
-  let message = `"${fileName(item.path)}" will be removed from Lumina. The file itself is not deleted.`;
+  let message = `"${fileName(item.path)}" will be removed from Pyen. The file itself is not deleted.`;
   if (clearing.length) {
     message = `"${fileName(item.path)}" is the wallpaper on display ${displays(clearing)}. Removing it also clears it there. The file itself is not deleted.`;
     if (inSlideshow.length) {
@@ -960,7 +960,7 @@ function renderAdjust() {
         h(
           'div.col.grow',
           h('label', 'Keep on startup'),
-          h('div.small.muted', d.keepOnStartup ? 'Restores this wallpaper when Lumina starts.' : 'Stays until you clear it or quit Lumina.'),
+          h('div.small.muted', d.keepOnStartup ? 'Restores this wallpaper when Pyen starts.' : 'Stays until you clear it or quit Pyen.'),
         ),
         toggle(d.keepOnStartup, setKeepOnStartup, { label: 'Keep on startup' }),
       ),
@@ -1225,5 +1225,5 @@ async function start() {
 
 start().catch((err) => {
   console.error(err);
-  root.append(h('div.fatal', 'Lumina Studio could not start: ', String(err?.message || err)));
+  root.append(h('div.fatal', 'Pyen Studio could not start: ', String(err?.message || err)));
 });

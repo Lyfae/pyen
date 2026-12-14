@@ -1,7 +1,7 @@
-// End-to-end checks against a running debug build of Lumina.
+// End-to-end checks against a running debug build of Pyen.
 //
 //   1. python checks/make_media.py <dir>          (needs opencv-python, pillow, numpy)
-//   2. set LUMINA_DATA_DIR=<empty dir>  and run  target/debug/Lumina.exe
+//   2. set LUMINA_DATA_DIR=<empty dir>  and run  target/debug/Pyen.exe
 //   3. node checks/e2e.mjs <dir>
 //
 // Set LUMINA_TEST_DISPLAYS to a comma-separated list of display numbers (as shown

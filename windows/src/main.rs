@@ -1,9 +1,9 @@
-// Lumina for Windows and macOS.
+// Pyen for Windows and macOS.
 //
 // A tray (menu bar) app. Each display that has a wallpaper gets one borderless webview
-// placed in the desktop layer (behind icons and app windows). Lumina Studio and
+// placed in the desktop layer (behind icons and app windows). Pyen Studio and
 // the music widget are ordinary windows created on demand; Studio is destroyed when
-// closed, so an idle Lumina with no wallpaper holds no webview at all.
+// closed, so an idle Pyen with no wallpaper holds no webview at all.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -56,7 +56,7 @@ pub fn open_studio(app: &AppHandle) {
         return;
     }
     let builder = WebviewWindowBuilder::new(app, STUDIO_LABEL, WebviewUrl::App("studio.html".into()))
-        .title("Lumina Studio")
+        .title("Pyen Studio")
         .inner_size(1240.0, 820.0)
         .min_inner_size(980.0, 640.0)
         .center()
@@ -94,7 +94,7 @@ pub fn ensure_widget(app: &AppHandle, show: bool) {
             let (width, height) = (320.0, 176.0);
             let mut builder =
                 WebviewWindowBuilder::new(app, WIDGET_LABEL, WebviewUrl::App("widget.html".into()))
-                    .title("Lumina Music")
+                    .title("Pyen Music")
                     .inner_size(width, height)
                     .resizable(false)
                     .decorations(false)
@@ -154,7 +154,7 @@ pub fn update_tray(app: &AppHandle) {
         let rt = core.rt();
         let live: Vec<_> = rt.walls.keys().collect();
         let tooltip = if live.is_empty() {
-            "Lumina - ready (no wallpaper loaded)".to_string()
+            "Pyen - ready (no wallpaper loaded)".to_string()
         } else {
             let paused: Vec<_> = live
                 .iter()
@@ -162,15 +162,15 @@ pub fn update_tray(app: &AppHandle) {
                 .filter(|p| p.paused)
                 .collect();
             if !rt.health.is_empty() {
-                "Lumina - a wallpaper needs attention (open Studio)".to_string()
+                "Pyen - a wallpaper needs attention (open Studio)".to_string()
             } else if paused.len() == live.len() {
                 let reason = paused.first().and_then(|p| p.reason.clone()).unwrap_or_default();
-                format!("Lumina - paused ({})", reason_label(&reason))
+                format!("Pyen - paused ({})", reason_label(&reason))
             } else if paused.is_empty() {
-                format!("Lumina - playing on {}", plural(live.len()))
+                format!("Pyen - playing on {}", plural(live.len()))
             } else {
                 format!(
-                    "Lumina - playing on {} of {}",
+                    "Pyen - playing on {} of {}",
                     live.len() - paused.len(),
                     plural(live.len())
                 )
@@ -209,10 +209,10 @@ fn reason_label(reason: &str) -> &'static str {
 }
 
 fn build_tray(app: &tauri::App) -> tauri::Result<()> {
-    let studio = MenuItemBuilder::with_id("studio", "Lumina Studio").build(app)?;
+    let studio = MenuItemBuilder::with_id("studio", "Pyen Studio").build(app)?;
     let widget = MenuItemBuilder::with_id("widget", "Music Widget").build(app)?;
     let pause = CheckMenuItemBuilder::with_id("pause", "Pause Wallpapers").build(app)?;
-    let quit = MenuItemBuilder::with_id("quit", "Quit Lumina").build(app)?;
+    let quit = MenuItemBuilder::with_id("quit", "Quit Pyen").build(app)?;
     let menu = MenuBuilder::new(app)
         .item(&studio)
         .item(&widget)
@@ -231,7 +231,7 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(icon)
         .icon_as_template(cfg!(target_os = "macos"))
-        .tooltip("Lumina")
+        .tooltip("Pyen")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
@@ -324,6 +324,10 @@ fn main() {
             core.prune_gif_videos();
             app.manage(core.clone());
             build_tray(app)?;
+            // Debug builds must not take over the installed app's sign-in entry.
+            if !cfg!(debug_assertions) {
+                shell::adopt_old_autostart();
+            }
 
             // The watcher's first event carries the display list, which triggers the
             // first surface sync and restores "Keep on startup" wallpapers.
@@ -358,16 +362,16 @@ fn main() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("error while starting Lumina");
+        .expect("error while starting Pyen");
 
     app.run(|_app, event| {
-        // Opening Lumina again from Finder or Launchpad while it is running.
+        // Opening Pyen again from Finder or Launchpad while it is running.
         #[cfg(target_os = "macos")]
         if let RunEvent::Reopen { .. } = event {
             open_studio(_app);
             return;
         }
-        // Lumina lives in the tray: closing the last window must not quit it.
+        // Pyen lives in the tray: closing the last window must not quit it.
         // An explicit exit (tray Quit) carries a code and is allowed through.
         if let RunEvent::ExitRequested { api, code, .. } = event {
             if code.is_none() {

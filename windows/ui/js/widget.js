@@ -266,7 +266,7 @@ function build() {
       el.repeat,
       el.volume,
       h('button.icon-btn', { title: 'Add music', onclick: () => invoke('pick_music').catch(() => {}) }, icon('plus')),
-      h('button.icon-btn', { title: 'Open Lumina Studio', onclick: () => invoke('open_studio').catch(() => {}) }, icon('display')),
+      h('button.icon-btn', { title: 'Open Pyen Studio', onclick: () => invoke('open_studio').catch(() => {}) }, icon('display')),
       h('button.icon-btn', { title: 'Hide widget (music keeps playing)', onclick: () => invoke('hide_widget').catch(() => {}) }, icon('close')),
     ),
   );
@@ -308,7 +308,7 @@ function build() {
 function render() {
   const playing = !audio.paused && !audio.ended;
   el.title.textContent = music.current ? baseName(music.current) : 'Nothing playing';
-  el.subtitle.textContent = error || (music.tracks.length ? `Lumina Ambient · ${music.tracks.length} track${music.tracks.length === 1 ? '' : 's'}` : 'Add music to get started');
+  el.subtitle.textContent = error || (music.tracks.length ? `Pyen Ambient · ${music.tracks.length} track${music.tracks.length === 1 ? '' : 's'}` : 'Add music to get started');
   el.subtitle.classList.toggle('w-error', !!error);
   clear(el.play, icon(playing ? 'pause' : 'play'));
   el.play.title = playing ? 'Pause' : 'Play';
@@ -376,7 +376,7 @@ async function start() {
   await tauriEvent.listen('state', (e) => applyAppearance(e.payload.data.settings.ui));
   music = { ...music, ...snapshot.data.music };
   audio.volume = music.volume;
-  // The last track is loaded but not started: Lumina never makes sound on its own.
+  // The last track is loaded but not started: Pyen never makes sound on its own.
   if (music.current && music.tracks.includes(music.current)) load(music.current, false);
   else music.current = null;
   render();
