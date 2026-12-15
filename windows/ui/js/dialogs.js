@@ -149,7 +149,7 @@ export function openSettings() {
 /// downloads or runs anything. A release counts only if it ships an installer for this system.
 export async function checkForUpdates(interactive) {
   try {
-    const response = await fetch('https://api.github.com/repos/Lyfae/Lumina/releases/latest', {
+    const response = await fetch('https://api.github.com/repos/Lyfae/pyen/releases/latest', {
       headers: { Accept: 'application/vnd.github+json' },
       cache: 'no-store',
       credentials: 'omit',

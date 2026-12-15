@@ -2,9 +2,9 @@ import AppKit
 import Foundation
 
 enum UpdateChecker {
-    private static let repo = "Lyfae/Lumina"
+    private static let repo = "Lyfae/pyen"
     private static let apiURL = URL(string: "https://api.github.com/repos/\(repo)/releases/latest")!
-    private static let releasesPageURL = URL(string: "https://github.com/Lyfae/Lumina/releases")!
+    private static let releasesPageURL = URL(string: "https://github.com/Lyfae/pyen/releases")!
 
     struct ReleaseInfo {
         let version: String

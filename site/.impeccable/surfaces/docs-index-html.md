@@ -30,7 +30,7 @@ ASSETS: `design/3d/desk.py` builds and renders the scene in Blender 5 (hero loop
 
 ## Name
 
-- The product was renamed from Lumina to Pyen (short for Pye Engine, after the owner's PyeGuy name) in 0.7.0. The site is at pyen.app; the GitHub repo is still Lyfae/Lumina.
+- The product was renamed from Lumina to Pyen (short for Pye Engine, after the owner's PyeGuy name) in 0.7.0. The site is at pyen.app; the GitHub repo is still Lyfae/pyen.
 
 ## Unresolved
 

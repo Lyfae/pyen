@@ -9,14 +9,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lyfae/Lumina/releases/latest"><img src="https://img.shields.io/github/v/release/Lyfae/Lumina?color=3b82f6&label=Download" alt="Latest release"></a>
+  <a href="https://github.com/Lyfae/pyen/releases/latest"><img src="https://img.shields.io/github/v/release/Lyfae/pyen?color=3b82f6&label=Download" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-15%2B-1e293b" alt="macOS 15+">
   <img src="https://img.shields.io/badge/Windows-11-1e293b" alt="Windows 11">
   <img src="https://img.shields.io/badge/license-MIT-22c55e" alt="MIT License">
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lyfae/Lumina/releases/latest"><strong>Download for Mac or Windows →</strong></a>
+  <a href="https://github.com/Lyfae/pyen/releases/latest"><strong>Download for Mac or Windows →</strong></a>
 </p>
 
 ---
@@ -33,7 +33,7 @@ Pyen is short for Pye Engine. Up to version 0.6.1 it was called Lumina, and this
 
 ### Mac
 
-1. Download **[Pyen from Releases](https://github.com/Lyfae/Lumina/releases/latest)** (`Pyen-x.y.z.dmg`)
+1. Download **[Pyen from Releases](https://github.com/Lyfae/pyen/releases/latest)** (`Pyen-x.y.z.dmg`)
 2. Open the DMG and drag **Pyen** into **Applications**
 3. Open Pyen — you’ll see it in the menu bar (no Dock icon)
 
@@ -41,7 +41,7 @@ Pyen is short for Pye Engine. Up to version 0.6.1 it was called Lumina, and this
 
 ### Windows
 
-1. Download **[Pyen from Releases](https://github.com/Lyfae/Lumina/releases/latest)** (`Pyen_x.y.z_x64-setup.exe`) and run it
+1. Download **[Pyen from Releases](https://github.com/Lyfae/pyen/releases/latest)** (`Pyen_x.y.z_x64-setup.exe`) and run it
 2. Open **Pyen** from the Start menu. It appears in the notification area; click its icon to open Studio
 
 **First launch tip:** the installer is not code-signed, so Windows SmartScreen may warn you. Click **More info → Run anyway**.
@@ -49,7 +49,7 @@ Pyen is short for Pye Engine. Up to version 0.6.1 it was called Lumina, and this
 To build it yourself you need Windows 11 and [Rust](https://rustup.rs) 1.87 or later with the MSVC toolchain:
 
 ```powershell
-git clone https://github.com/Lyfae/Lumina.git
+git clone https://github.com/Lyfae/pyen.git
 cd Lumina\windows
 cargo build --release
 ```
@@ -115,7 +115,7 @@ Want help or an idea considered? Reach out to me ([@Lyfae](https://github.com/Ly
 
 Prefer to change the code yourself? Fork the repo and open a pull request.
 
-Release notes are on the [Releases](https://github.com/Lyfae/Lumina/releases) page and in **Settings → Version & Status** inside the app.
+Release notes are on the [Releases](https://github.com/Lyfae/pyen/releases) page and in **Settings → Version & Status** inside the app.
 
 ---
 

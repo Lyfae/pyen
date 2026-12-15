@@ -64,7 +64,7 @@ struct AboutStatusView: View {
                 Button("Testing Guide") { onOpenTestingGuide() }
                     .buttonStyle(.bordered)
                 Button("Releases") {
-                    if let url = URL(string: "https://github.com/Lyfae/Lumina/releases") {
+                    if let url = URL(string: "https://github.com/Lyfae/pyen/releases") {
                         NSWorkspace.shared.open(url)
                     }
                 }

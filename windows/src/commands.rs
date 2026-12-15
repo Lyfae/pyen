@@ -666,8 +666,8 @@ pub fn open_external(window: WebviewWindow, target: String) -> Result<(), String
     store::trace("command open_external");
     require_ui(&window)?;
     let url = match target.as_str() {
-        "releases" => "https://github.com/Lyfae/Lumina/releases/latest",
-        "repo" => "https://github.com/Lyfae/Lumina",
+        "releases" => "https://github.com/Lyfae/pyen/releases/latest",
+        "repo" => "https://github.com/Lyfae/pyen",
         _ => return Err("unknown link".into()),
     };
     crate::shell::open_url(url)
