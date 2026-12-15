@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Desk enthusiasts: people with one or more monitors who curate how their desktop looks. They open Lumina Studio in short sessions at their own desk to choose, frame and tune a wallpaper for each display, then close it and leave the wallpaper running for days. (Confirmed by the owner.)
+Desk enthusiasts: people with one or more monitors who curate how their desktop looks. They open Pyen Studio in short sessions at their own desk to choose, frame and tune a wallpaper for each display, then close it and leave the wallpaper running for days. (Confirmed by the owner.)
 
 ## Product Purpose
 
-Lumina turns each display into its own live canvas: a video, GIF, still image or photo slideshow playing behind the desktop icons, with optional ambient music. Studio is where a wallpaper is picked, previewed, adjusted and applied. Success is a desktop that looks the way the user wants with a few minutes of effort, and playback that costs nothing when nobody can see it.
+Pyen turns each display into its own live canvas: a video, GIF, still image or photo slideshow playing behind the desktop icons, with optional ambient music. Studio is where a wallpaper is picked, previewed, adjusted and applied. Success is a desktop that looks the way the user wants with a few minutes of effort, and playback that costs nothing when nobody can see it.
 
 ## Positioning
 

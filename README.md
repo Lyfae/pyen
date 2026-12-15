@@ -25,7 +25,7 @@ Pyen lives in your menu bar (Mac) or notification area (Windows) and turns each 
 
 No subscription. No account. Just your wallpapers.
 
-Pyen is short for Pye Engine. Up to version 0.6.1 it was called Lumina, and this repository still has that name. Website: [pyen.app](https://pyen.app)
+Pyen is short for Pye Engine. Up to version 0.6.1 it was called Lumina. Website: [pyen.app](https://pyen.app)
 
 ---
 
@@ -50,7 +50,7 @@ To build it yourself you need Windows 11 and [Rust](https://rustup.rs) 1.87 or l
 
 ```powershell
 git clone https://github.com/Lyfae/pyen.git
-cd Lumina\windows
+cd pyen\windows
 cargo build --release
 ```
 
@@ -99,6 +99,20 @@ Then run `target\release\Pyen.exe`. Details, limits and what has been tested are
 From 0.6.0 both apps are built from one Rust code base in [`windows/`](windows/README.md) (the folder keeps its original name), with the interface drawn by WebView2 on Windows and WebKit on the Mac. Studio is laid out as a gallery wall, with each display hung as a framed work at its true relative size. The earlier Swift Mac app, up to 0.4.3, is still in `Sources/Lumina`.
 
 On Windows, video formats are limited to what WebView2 can decode (H.264 MP4 and VP9 WebM are tested), and the installer is not code-signed yet. What differs from the Swift app is listed in the [Rust app's README](windows/README.md#differences-from-the-swift-macos-app).
+
+---
+
+## What's in this repository
+
+| Folder | What it is |
+|---|---|
+| [`windows/`](windows/README.md) | The app for Mac and Windows: Rust, with Studio's interface in `windows/ui` |
+| [`site/`](site/docs) | The website at [pyen.app](https://pyen.app). Vercel serves `site/docs` (set in `vercel.json`); `site/design/3d` renders the desk in Blender and `site/promo` is the promo video |
+| `Sources/Lumina` | The earlier Swift Mac app, up to 0.4.3 |
+
+Some names still say Lumina on purpose: the app identifier `com.lyfae.lumina` names the data folder, so keeping it is what carries everyone's library and settings over.
+
+To preview the site locally, serve `site/docs`, for example with `python -m http.server 4173 --directory site/docs`.
 
 ---
 
