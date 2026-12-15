@@ -6,14 +6,14 @@
 <title>Pyen: live wallpapers on every display</title>
 <meta name="description" content="Pyen plays a video, GIF, image or slideshow on each of your screens and pauses the ones you can't see. Free for Mac and Windows.">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#2b2e33">
+<meta name="theme-color" content="#08090c">
 <link rel="canonical" href="https://pyen.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pyen.app/">
 <meta property="og:image" content="https://pyen.app/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A departure board reading Live wallpapers on every display, above a live desktop and a list of displays.">
+<meta property="og:image:alt" content="A desk at night with four monitors in an arc, each playing its own live wallpaper, under the words Live wallpapers on every display.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:site_name" content="Pyen">
 <meta property="og:title" content="Pyen: live wallpapers on every display">
@@ -21,203 +21,193 @@
 <link rel="icon" href="assets/icon-96.png">
 <link rel="preload" href="fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
-<script type="module" src="js/site.js"></script>
+<link rel="preload" href="media/desk-poster.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="css/site.css?v=12">
+<script type="module" src="js/site.js?v=12"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="plate">
+<header class="plate top">
   <a class="brand" href="#top" aria-label="Pyen, top of page">
-    <img src="assets/icon-96.png" width="36" height="36" alt="">
+    <span class="mark" aria-hidden="true"><img src="assets/icon-96.png" width="36" height="36" alt=""><img class="mark-flap" src="assets/icon-96.png" width="36" height="36" alt=""></span>
     <span>Pyen</span>
   </a>
   <nav aria-label="Sections">
     <a href="#screens">Screens</a>
-    <a href="#apply">Apply</a>
     <a href="#pauses">Pauses</a>
-    <a href="#resources">Resources</a>
+    <a href="#resources">Performance</a>
     <a href="#studio">Studio</a>
-    <a href="#get">Get it</a>
+    <a href="#about">About</a>
     <a href="https://github.com/Lyfae/Lumina">GitHub</a>
   </nav>
+  <a class="key small primary" href="#get">Download</a>
 </header>
 
 <main id="main">
 <section class="hero" id="top" aria-labelledby="headline">
-  <div class="board">
-    <h1 class="headline" id="headline"
-        data-wide="LIVE WALLPAPERS|ON EVERY DISPLAY"
-        data-narrow="LIVE|WALLPAPERS|ON EVERY|DISPLAY">Live wallpapers on every display</h1>
-
-    <div class="pitch">
-      <p>Pyen plays a video, GIF, image or slideshow on each of your screens, and stops drawing the ones you can&rsquo;t see. Free for Mac and Windows.</p>
-      <div class="actions">
-        <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen-0.7.0.dmg" data-get="mac">Download for Mac</a>
-        <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen_0.7.0_x64-setup.exe" data-get="windows">Download for Windows</a>
-      </div>
+  <picture class="hero-poster">
+    <source srcset="media/desk-poster.webp" type="image/webp">
+    <img src="media/desk-poster.jpg" width="1920" height="1080" alt="">
+  </picture>
+  <video class="hero-film" muted loop playsinline preload="none" aria-hidden="true" data-src-wide="media/desk-1080.mp4" data-src-narrow="media/desk-720.mp4"></video>
+  <div class="hero-copy">
+    <h1 id="headline" class="hero-title">Live wallpapers on every display</h1>
+    <p>Give every screen on your desk something worth looking at: a video, a GIF, a photo or a slideshow of your own. When a screen is covered, Pyen stops drawing it, so your computer never pays for a wallpaper you can&rsquo;t see. Free for Mac and Windows.</p>
+    <div class="actions">
+      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen-0.7.0.dmg" data-get="mac">Download for Mac</a>
+      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen_0.7.0_x64-setup.exe" data-get="windows">Download for Windows</a>
     </div>
-
-    <div class="concourse">
-      <div class="desk" id="desk" role="group" aria-label="Display 1, a demo desktop">
-        <canvas></canvas>
-        <button type="button" class="key primary" data-do="open">Open a window</button>
-        <div class="win" role="group" aria-label="Demo window" hidden>
-          <div class="win-bar">
-            <span>A window</span>
-            <button type="button" data-do="size" class="win-size" aria-label="Maximize"></button>
-            <button type="button" data-do="close" class="win-close" aria-label="Close the window"></button>
-          </div>
-          <div class="win-body">
-            <p class="win-lead"></p>
-            <p class="win-text"></p>
-            <button type="button" class="key small" data-do="size">Maximize the window</button>
-          </div>
-        </div>
-      </div>
-      <ul class="departures" aria-label="What is showing on each display">
-        <li class="dep" data-work="dusk" data-state="on" data-window="none">
-          <button type="button" class="tile" aria-pressed="true" aria-label="Show display 1 on the big screen"><canvas></canvas><span class="cover"><b></b><i></i></span></button>
-          <div class="dep-info">
-            <p class="dep-line">Display 1<span>Video</span></p>
-            <div data-flap="15">Dusk over water</div>
-            <div class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i><span class="dep-frames"><b>0</b> frames<span> drawn</span></span></div>
-          </div>
-        </li>
-        <li class="dep" data-work="tide" data-state="on" data-window="none">
-          <button type="button" class="tile" aria-pressed="false" aria-label="Show display 2 on the big screen"><canvas></canvas><span class="cover"><b></b><i></i></span></button>
-          <div class="dep-info">
-            <p class="dep-line">Display 2<span>Video</span></p>
-            <div data-flap="15">Tide pool</div>
-            <div class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i><span class="dep-frames"><b>0</b> frames<span> drawn</span></span></div>
-          </div>
-        </li>
-        <li class="dep" data-work="slides" data-state="on" data-window="none">
-          <button type="button" class="tile" aria-pressed="false" aria-label="Show display 3 on the big screen"><canvas></canvas><span class="cover"><b></b><i></i></span></button>
-          <div class="dep-info">
-            <p class="dep-line">Display 3<span>Slideshow</span></p>
-            <div data-flap="15">Three stills</div>
-            <div class="dep-status"><span data-flap="7">On view</span><i class="lamp" aria-hidden="true"></i><span class="dep-frames"><b>0</b> frames<span> drawn</span></span></div>
-          </div>
-        </li>
-      </ul>
-    </div>
-    <p class="board-note">Open a window and the wallpaper plays on around it. Maximize the window and that wallpaper stops, while the other displays keep going. <span>Demo wallpapers, drawn in code for this page.</span></p>
+    <p class="needs">Version 0.7.0, for macOS 15 or later on Apple Silicon, and 64-bit Windows 11.</p>
+    <p class="on-phone">Pyen is a desktop app. Open this page on your Mac or PC to install it.</p>
+    <p class="film-note"><button type="button" class="film-toggle" aria-pressed="false">Pause the film</button><span>This desk was rendered in Blender, and its screens are playing Pyen&rsquo;s demo wallpapers.</span></p>
   </div>
   <p class="vh" aria-live="polite" id="announce"></p>
 </section>
 
 <section class="band" id="screens" aria-labelledby="screens-h">
   <div class="lede">
-    <h2 id="screens-h">Every screen gets its own.</h2>
-    <p>A wide monitor, a second screen, one turned on its side: each takes its own wallpaper, cropped to its shape, at its own speed and brightness.</p>
+    <h2 id="screens-h">Every screen gets its own</h2>
+    <p>Wide or tall, side by side or turned on its end, every display gets a wallpaper of its own, framed to its shape and set to its own speed and brightness. Press Next wallpaper to change one without touching the others.</p>
   </div>
-  <div class="rail">
-    <figure class="hung wide" data-work="aurora" data-row="0">
-      <div class="monitor"><canvas></canvas></div>
-      <figcaption><button type="button" class="key small" data-change>Change display 1</button></figcaption>
-    </figure>
-    <figure class="hung" data-work="dunes" data-row="1">
-      <div class="monitor"><canvas></canvas></div>
-      <figcaption><button type="button" class="key small" data-change>Change display 2</button></figcaption>
-    </figure>
-    <figure class="hung tall" data-work="rain" data-row="2">
-      <div class="monitor"><canvas></canvas></div>
-      <figcaption><button type="button" class="key small" data-change>Change display 3</button></figcaption>
-    </figure>
-  </div>
-  <div class="board slim">
-    <div class="listing" role="table" aria-label="The three screens above">
-      <div class="list-head" role="row">
-        <span role="columnheader">Display</span>
-        <span role="columnheader" class="col-size">Size</span>
-        <span role="columnheader">Now showing</span>
-        <span role="columnheader" class="col-fit">Fitted</span>
-      </div>
-      <div class="list-row" role="row">
-        <div role="cell" data-flap="2">01</div>
-        <div role="cell" class="col-size" data-flap="9">3440x1440</div>
-        <div role="cell" data-flap="15" data-title>Northern lights</div>
-        <div role="cell" class="col-fit" data-flap="16">Fill, full speed</div>
-      </div>
-      <div class="list-row" role="row">
-        <div role="cell" data-flap="2">02</div>
-        <div role="cell" class="col-size" data-flap="9">2560x1440</div>
-        <div role="cell" data-flap="15" data-title>Dune field</div>
-        <div role="cell" class="col-fit" data-flap="16">Fill, half speed</div>
-      </div>
-      <div class="list-row" role="row">
-        <div role="cell" data-flap="2">03</div>
-        <div role="cell" class="col-size" data-flap="9">1080x1920</div>
-        <div role="cell" data-flap="15" data-title>Night rain</div>
-        <div role="cell" class="col-fit" data-flap="16">Cropped to fit</div>
-      </div>
-    </div>
+  <div class="desk-scene quad">
+      <figure class="screen" data-work="tide" data-row="0" data-brightness="0.72">
+        <div class="on-desk"><div class="monitor"><canvas></canvas></div><i class="stand" aria-hidden="true"></i></div>
+        <figcaption>
+          <span class="screen-title" data-title>Tide pool</span>
+          <span class="screen-spec">2560 × 1440, fill, dimmed a little</span>
+          <button type="button" class="key small" data-change aria-label="Next wallpaper for display 1">Next wallpaper</button>
+        </figcaption>
+      </figure>
+      <figure class="screen big" data-work="aurora" data-row="1">
+        <div class="on-desk"><div class="monitor"><canvas></canvas></div><i class="stand" aria-hidden="true"></i></div>
+        <figcaption>
+          <span class="screen-title" data-title>Northern lights</span>
+          <span class="screen-spec">3840 × 2160, fill, full speed</span>
+          <button type="button" class="key small" data-change aria-label="Next wallpaper for display 2">Next wallpaper</button>
+        </figcaption>
+      </figure>
+      <figure class="screen" data-work="dunes" data-row="2" data-rate="0.5">
+        <div class="on-desk"><div class="monitor"><canvas></canvas></div><i class="stand" aria-hidden="true"></i></div>
+        <figcaption>
+          <span class="screen-title" data-title>Dune field</span>
+          <span class="screen-spec">2560 × 1440, fill, half speed</span>
+          <button type="button" class="key small" data-change aria-label="Next wallpaper for display 3">Next wallpaper</button>
+        </figcaption>
+      </figure>
+      <figure class="screen tall" data-work="rain" data-row="3">
+        <div class="on-desk"><div class="monitor"><canvas></canvas></div><i class="stand" aria-hidden="true"></i></div>
+        <figcaption>
+          <span class="screen-title" data-title>Night rain</span>
+          <span class="screen-spec">1440 × 2560, cropped to fit</span>
+          <button type="button" class="key small" data-change aria-label="Next wallpaper for display 4">Next wallpaper</button>
+        </figcaption>
+      </figure>
   </div>
 </section>
 
-<section class="band split" id="apply" aria-labelledby="apply-h">
-  <div class="lede">
-    <h2 id="apply-h">Nothing departs until you say.</h2>
-    <p>Pick something in Studio and it plays in the preview. Your desktop changes when you press Apply to Wallpaper, and not before.</p>
-    <div class="library" role="group" aria-label="Demo library: pick a wallpaper to preview"></div>
-    <div class="apply-row">
-      <button type="button" class="key primary" id="apply-key" disabled>Apply to Wallpaper</button>
-      <span class="hint" id="apply-hint">Pick one to stage it.</span>
-    </div>
-  </div>
-  <div class="stage">
-    <div class="pair">
-      <figure class="hung preview">
-        <div class="monitor"><canvas id="preview-canvas"></canvas></div>
-        <figcaption>Studio preview</figcaption>
-      </figure>
-      <figure class="hung desktop">
-        <div class="monitor"><canvas id="desktop-canvas"></canvas></div>
-        <figcaption>Your desktop</figcaption>
-      </figure>
-    </div>
-    <div class="board slim">
-      <div class="listing two" role="table" aria-label="Preview and desktop">
-        <div class="list-row" role="row">
-          <div role="cell" data-flap="7">Preview</div>
-          <div role="cell" data-flap="15" id="preview-title">Dusk over water</div>
-          <div role="cell" data-flap="7" id="preview-status">In sync</div>
-        </div>
-        <div class="list-row" role="row">
-          <div role="cell" data-flap="7">Desktop</div>
-          <div role="cell" data-flap="15" id="desktop-title">Dusk over water</div>
-          <div role="cell" data-flap="7" id="desktop-status">On view</div>
-        </div>
+<section class="band" id="apply" aria-labelledby="apply-h">
+  <div class="split">
+    <div class="lede">
+      <h2 id="apply-h">Nothing changes until you apply</h2>
+      <p>Try wallpapers on in Studio&rsquo;s preview for as long as you like. Your desktop only changes when you press Apply to Wallpaper, so nothing shifts behind your back.</p>
+      <div class="library" role="group" aria-label="Demo library: pick a wallpaper to preview"></div>
+      <div class="apply-row">
+        <button type="button" class="key primary" id="apply-key" disabled>Apply to Wallpaper</button>
+        <span class="hint" id="apply-hint">Pick a wallpaper to try it in the preview.</span>
       </div>
     </div>
+    <div class="desk-scene pair">
+      <figure class="screen preview">
+        <div class="on-desk"><div class="monitor"><canvas id="preview-canvas"></canvas></div><i class="stand" aria-hidden="true"></i></div>
+        <figcaption><span class="screen-spec">Studio preview</span><span class="screen-title" id="preview-title">Dusk over water</span><span class="state" id="preview-status" data-state="on">In sync</span></figcaption>
+      </figure>
+      <figure class="screen">
+        <div class="on-desk"><div class="monitor"><canvas id="desktop-canvas"></canvas></div><i class="stand" aria-hidden="true"></i></div>
+        <figcaption><span class="screen-spec">Your desktop</span><span class="screen-title" id="desktop-title">Dusk over water</span><span class="state" data-state="on">On view</span></figcaption>
+      </figure>
+    </div>
   </div>
+  <figure class="app-clip">
+    <div class="app-window"><video muted loop playsinline preload="none" poster="media/studio-apply.webp" data-src="media/studio-apply.mp4" aria-label="Pyen Studio with two displays. Northern lights is picked for one and Dusk over water for the other; each says Staged until Apply to Wallpaper is pressed, then On view."></video></div>
+    <figcaption class="film-note"><button type="button" class="film-toggle clip-toggle" aria-pressed="false">Pause the recording</button><span>The real app: Pyen Studio on Windows, trying a wallpaper on each of two displays, then applying it. We drew the pointer in afterwards.</span></figcaption>
+  </figure>
 </section>
 
 <section class="band" id="pauses" aria-labelledby="pauses-h">
   <div class="lede">
-    <h2 id="pauses-h">Stopped when nobody is looking.</h2>
-    <p>A wallpaper you can&rsquo;t see shouldn&rsquo;t cost anything. Pyen pauses a display for these reasons and resumes on its own.</p>
+    <h2 id="pauses-h">Stopped when nobody is looking</h2>
+    <p>A wallpaper you can&rsquo;t see shouldn&rsquo;t be costing you anything. Try it here: open a window on this desktop, then maximize it and watch the wallpaper stop.</p>
   </div>
-  <div class="board slim">
-    <table class="reasons">
-      <thead><tr><th scope="col">Reason</th><th scope="col">Mac</th><th scope="col">Windows</th></tr></thead>
-      <tbody>
-        <tr><th scope="row" data-flap="22" data-plain-narrow>A window covers it</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
-        <tr><th scope="row" data-flap="22" data-plain-narrow>The screen is locked</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
-        <tr><th scope="row" data-flap="22" data-plain-narrow>The display is asleep</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
-        <tr><th scope="row" data-flap="22" data-plain-narrow>Battery is being saved</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
-        <tr><th scope="row" data-flap="22" data-plain-narrow>You press pause</th><td data-flap="7">Pauses</td><td data-flap="7">Pauses</td></tr>
-      </tbody>
-    </table>
+  <div class="concourse">
+    <div class="desk-scene solo">
+      <figure class="screen">
+        <div class="on-desk">
+          <div class="monitor desk" id="desk" role="group" aria-label="Display 1, a demo desktop">
+            <canvas></canvas>
+            <button type="button" class="key primary" data-do="open">Open a window</button>
+            <div class="win" role="group" aria-label="Demo window" hidden>
+              <div class="win-bar">
+                <span>A window</span>
+                <button type="button" data-do="size" class="win-size" aria-label="Maximize"></button>
+                <button type="button" data-do="close" class="win-close" aria-label="Close the window"></button>
+              </div>
+              <div class="win-body">
+                <p class="win-lead"></p>
+                <p class="win-text"></p>
+                <button type="button" class="key small" data-do="size">Maximize the window</button>
+              </div>
+            </div>
+          </div>
+          <i class="stand" aria-hidden="true"></i>
+        </div>
+        <figcaption class="board-note">With a window over part of the screen, the wallpaper keeps playing around it. Fill the screen and that display stops drawing, while your other displays play on.</figcaption>
+      </figure>
+    </div>
+    <ul class="departures panel" aria-label="What is showing on each display">
+      <li class="dep" data-work="dusk" data-state="on" data-window="none">
+        <button type="button" class="tile" aria-pressed="true" aria-label="Show display 1 on the big screen"><canvas></canvas><span class="cover"><b></b><i></i></span></button>
+        <div class="dep-info">
+          <p class="dep-line">Display 1<span>Video</span></p>
+          <p class="dep-title">Dusk over water</p>
+          <p class="dep-status"><span class="state dep-state">On view</span><span class="dep-frames"><b>0</b> frames<span> drawn</span></span></p>
+        </div>
+      </li>
+      <li class="dep" data-work="tide" data-state="on" data-window="none">
+        <button type="button" class="tile" aria-pressed="false" aria-label="Show display 2 on the big screen"><canvas></canvas><span class="cover"><b></b><i></i></span></button>
+        <div class="dep-info">
+          <p class="dep-line">Display 2<span>Video</span></p>
+          <p class="dep-title">Tide pool</p>
+          <p class="dep-status"><span class="state dep-state">On view</span><span class="dep-frames"><b>0</b> frames<span> drawn</span></span></p>
+        </div>
+      </li>
+      <li class="dep" data-work="slides" data-state="on" data-window="none">
+        <button type="button" class="tile" aria-pressed="false" aria-label="Show display 3 on the big screen"><canvas></canvas><span class="cover"><b></b><i></i></span></button>
+        <div class="dep-info">
+          <p class="dep-line">Display 3<span>Slideshow</span></p>
+          <p class="dep-title">Three stills</p>
+          <p class="dep-status"><span class="state dep-state">On view</span><span class="dep-frames"><b>0</b> frames<span> drawn</span></span></p>
+        </div>
+      </li>
+    </ul>
   </div>
-  <p class="foot-note">You choose what counts as covered: only a fullscreen app, a maximized window too, or nothing at all. Battery is being saved when Low Power Mode is on (Mac) or battery saver is on (Windows).</p>
+  <div class="reasons">
+    <h3>Pyen pauses a display when</h3>
+    <ul>
+      <li>A window covers it</li>
+      <li>The screen is locked</li>
+      <li>The display is asleep</li>
+      <li>Low Power Mode or battery saver is on</li>
+      <li>You press pause</li>
+    </ul>
+    <p class="foot-note">It starts again on its own the moment you can see it. You decide what counts as covered: only a fullscreen app, any maximized window, or nothing at all.</p>
+  </div>
 </section>
 
 <section class="band" id="resources" aria-labelledby="resources-h">
   <div class="lede">
-    <h2 id="resources-h">What it takes to run.</h2>
-    <p>Measured, not estimated. Pick what Pyen is doing and read what it uses.</p>
+    <h2 id="resources-h">What it takes to run</h2>
+    <p>We measured these on a real PC and a real Mac rather than guessing. Choose what Pyen is doing to see what it costs.</p>
   </div>
   <div class="usage-systems" role="group" aria-label="Measured on" hidden>
     <button type="button" class="key small" data-system="mac">Mac</button>
@@ -225,7 +215,7 @@
   </div>
   <div class="usage" hidden>
     <div class="usage-keys" role="group" aria-label="What Pyen is doing"></div>
-    <div class="board slim">
+    <div class="panel meter">
       <dl class="readings">
         <div><dt>CPU <span>share of one core</span></dt><dd data-flap="6" data-reading="cpu">5.9%</dd></div>
         <div><dt>Memory <span>all its processes</span></dt><dd data-flap="6" data-reading="memory">171 MB</dd></div>
@@ -259,39 +249,9 @@
       <span class="versus-swap" data-versus="memory"><span></span><span class="then"></span></span>
     </button>
   </div>
-  <div class="board slim duel" hidden>
-    <div class="duel-head">
-      <h3>Mac and Windows, side by side</h3>
-      <div class="duel-metrics" role="group" aria-label="Compare">
-        <button type="button" class="key small" data-metric="cpu" aria-pressed="true">CPU</button>
-        <button type="button" class="key small" data-metric="memory" aria-pressed="false">Memory</button>
-      </div>
-    </div>
-    <div class="duel-board" aria-hidden="true">
-      <span data-flap="11" data-duel="label">4K video</span>
-      <span class="duel-side" data-side="mac"><b>Mac</b><span data-flap="6" data-duel="mac">5.6%</span></span>
-      <span class="duel-side" data-side="windows"><b>Windows</b><span data-flap="6" data-duel="windows">5.9%</span></span>
-    </div>
-    <div class="duel-rows"></div>
-    <p class="duel-note">One PC and one Mac, so not a race. Yours will differ.</p>
-  </div>
   <details class="figures" open>
     <summary>Full numbers, and how we measured</summary>
     <div class="figures-body">
-    <table id="figures-windows">
-      <caption>Windows: Core i9-14900K, RTX 4090, 64 GB</caption>
-      <thead><tr><th scope="col">Playing</th><th scope="col">CPU</th><th scope="col">Memory</th><th scope="col">GPU</th></tr></thead>
-      <tbody>
-        <tr data-scenario="idle" data-note="Started at sign-in with no wallpaper set. Too little CPU to register on the meter."><th scope="row">Idle</th><td>0.0%</td><td>2 MB</td><td>0.0%</td></tr>
-        <tr data-scenario="image" data-note="One 4K photo. It is drawn once and then left alone."><th scope="row">Image</th><td>0.3%</td><td>70 MB</td><td>0.0%</td></tr>
-        <tr data-scenario="slideshow" data-note="Three 4K photos, changing every 10 seconds with a fade."><th scope="row">Slideshow</th><td>1.5%</td><td>82 MB</td><td>0.5%</td></tr>
-        <tr data-scenario="gif" data-note="960 by 540, 15 frames a second."><th scope="row">GIF</th><td>4.1%</td><td>74 MB</td><td>3.3%</td></tr>
-        <tr data-scenario="video-1080p" data-note="H.264, 30 frames a second. The graphics card does the decoding."><th scope="row">1080p video</th><td>5.0%</td><td>121 MB</td><td>9.3%</td></tr>
-        <tr data-scenario="video-4k" data-note="H.264, 30 frames a second. The graphics card does the decoding."><th scope="row">4K video</th><td>5.9%</td><td>171 MB</td><td>23.9%</td></tr>
-        <tr data-scenario="paused" data-note="The same 4K video, paused because a maximized window covers it."><th scope="row">Covered</th><td>0.2%</td><td>26 MB</td><td>0.0%</td></tr>
-        <tr data-scenario="studio" data-note="The same 4K video, with the Studio window open as well."><th scope="row">Studio open</th><td>8.7%</td><td>263 MB</td><td>20.0%</td></tr>
-      </tbody>
-    </table>
     <table id="figures-mac">
       <caption>Mac: MacBook Pro, M4 Pro, 24 GB</caption>
       <thead><tr><th scope="col">Playing</th><th scope="col">CPU</th><th scope="col">Memory</th></tr></thead>
@@ -304,6 +264,20 @@
         <tr data-scenario="video-4k" data-note="HEVC, 30 frames a second, with the Mac&rsquo;s own video decoder counted in."><th scope="row">4K video</th><td>5.6%</td><td>294 MB</td></tr>
         <tr data-scenario="paused" data-note="The same 4K video, paused because a window covers all of it. It stays in memory, ready to resume."><th scope="row">Covered</th><td>0.1%</td><td>292 MB</td></tr>
         <tr data-scenario="studio" data-note="The same 4K video, with the Studio window open as well."><th scope="row">Studio open</th><td>16.5%</td><td>536 MB</td></tr>
+      </tbody>
+    </table>
+    <table id="figures-windows">
+      <caption>Windows: Core i9-14900K, RTX 4090, 64 GB</caption>
+      <thead><tr><th scope="col">Playing</th><th scope="col">CPU</th><th scope="col">Memory</th><th scope="col">GPU</th></tr></thead>
+      <tbody>
+        <tr data-scenario="idle" data-note="Started at sign-in with no wallpaper set. Too little CPU to register on the meter."><th scope="row">Idle</th><td>0.0%</td><td>2 MB</td><td>0.0%</td></tr>
+        <tr data-scenario="image" data-note="One 4K photo. It is drawn once and then left alone."><th scope="row">Image</th><td>0.3%</td><td>70 MB</td><td>0.0%</td></tr>
+        <tr data-scenario="slideshow" data-note="Three 4K photos, changing every 10 seconds with a fade."><th scope="row">Slideshow</th><td>1.5%</td><td>82 MB</td><td>0.5%</td></tr>
+        <tr data-scenario="gif" data-note="960 by 540, 15 frames a second."><th scope="row">GIF</th><td>4.1%</td><td>74 MB</td><td>3.3%</td></tr>
+        <tr data-scenario="video-1080p" data-note="H.264, 30 frames a second. The graphics card does the decoding."><th scope="row">1080p video</th><td>5.0%</td><td>121 MB</td><td>9.3%</td></tr>
+        <tr data-scenario="video-4k" data-note="H.264, 30 frames a second. The graphics card does the decoding."><th scope="row">4K video</th><td>5.9%</td><td>171 MB</td><td>23.9%</td></tr>
+        <tr data-scenario="paused" data-note="The same 4K video, paused because a maximized window covers it."><th scope="row">Covered</th><td>0.2%</td><td>26 MB</td><td>0.0%</td></tr>
+        <tr data-scenario="studio" data-note="The same 4K video, with the Studio window open as well."><th scope="row">Studio open</th><td>8.7%</td><td>263 MB</td><td>20.0%</td></tr>
       </tbody>
     </table>
     <dl class="services">
@@ -319,74 +293,106 @@
 </section>
 
 <section class="band" id="studio" aria-labelledby="studio-h">
+  <figure class="still">
+    <picture>
+      <source srcset="media/desk-studio-1280.webp 1280w, media/desk-studio.webp 2560w" sizes="100vw" type="image/webp">
+      <img src="media/desk-studio.jpg" srcset="media/desk-studio-1280.jpg 1280w, media/desk-studio.jpg 2560w" sizes="100vw" width="2560" height="1440" loading="lazy" decoding="async" alt="Pyen Studio open on a monitor at night, showing two displays and a library of wallpapers.">
+    </picture>
+  </figure>
   <div class="split">
     <div>
       <div class="lede">
-        <h2 id="studio-h">Tuned in Studio.</h2>
-        <p>Pyen sits in the menu bar on Mac and the notification area on Windows. Studio opens when you want to change something. These are some of its controls; move them.</p>
+        <h2 id="studio-h">Tuned in Studio</h2>
+        <p>Pyen lives quietly in your menu bar or notification area, and Studio opens whenever you want a change. Here are a few of its controls to try: the demo screen answers as you move them, just as your desktop would.</p>
       </div>
       <div class="tuner" role="group" aria-label="Adjust the demo wallpaper">
-        <label>Brightness <output></output><input type="range" name="brightness" min="-0.5" max="0.5" step="0.05" value="0"></label>
-        <label>Saturation <output></output><input type="range" name="saturation" min="0" max="2" step="0.05" value="1"></label>
-        <label>Hue <output></output><input type="range" name="hue" min="-180" max="180" step="1" value="0"></label>
-        <label>Speed <output></output><input type="range" name="speed" min="0.25" max="4" step="0.25" value="1"></label>
+        <label for="tune-brightness">Brightness</label><output for="tune-brightness"></output><input id="tune-brightness" type="range" name="brightness" min="-0.5" max="0.5" step="0.05" value="0"></label>
+        <label for="tune-saturation">Saturation</label><output for="tune-saturation"></output><input id="tune-saturation" type="range" name="saturation" min="0" max="2" step="0.05" value="1"></label>
+        <label for="tune-hue">Hue</label><output for="tune-hue"></output><input id="tune-hue" type="range" name="hue" min="-180" max="180" step="1" value="0"></label>
+        <label for="tune-speed">Speed</label><output for="tune-speed"></output><input id="tune-speed" type="range" name="speed" min="0.25" max="4" step="0.25" value="1"></label>
         <button type="button" class="key small" id="tuner-reset" disabled>Reset Adjustments</button>
       </div>
     </div>
-    <figure class="hung">
-      <div class="monitor tuned"><canvas id="tuner-canvas"></canvas><i aria-hidden="true"></i></div>
-      <figcaption>Demo wallpaper, adjusted live</figcaption>
-    </figure>
+    <div class="desk-scene solo">
+      <figure class="screen">
+        <div class="on-desk"><div class="monitor tuned"><canvas id="tuner-canvas"></canvas><i aria-hidden="true"></i></div><i class="stand" aria-hidden="true"></i></div>
+        <figcaption><span class="screen-spec">Demo wallpaper, adjusted live</span></figcaption>
+      </figure>
+    </div>
   </div>
+  <figure class="app-clip">
+    <div class="app-window"><video muted loop playsinline preload="none" poster="media/studio-adjust.webp" data-src="media/studio-adjust.mp4" aria-label="Pyen Studio with the Adjust panel open. The Hue slider is dragged and the sunset changes colour in the preview, then Apply to Wallpaper is pressed."></video></div>
+    <figcaption class="film-note"><button type="button" class="film-toggle clip-toggle" aria-pressed="false">Pause the recording</button><span>The real app: dragging Hue in Studio&rsquo;s Adjust panel, then applying it. We drew the pointer in afterwards.</span></figcaption>
+  </figure>
   <dl class="services">
     <div><dt>Fit</dt><dd>Fit, Fill or Stretch, and a crop locked to the display&rsquo;s shape.</dd></div>
     <div><dt>Look</dt><dd>Brightness, opacity, saturation and hue, with a live preview.</dd></div>
     <div><dt>Video</dt><dd>Speed, loop, play once or bounce, and volume, per display.</dd></div>
     <div><dt>Slideshow</dt><dd>Your photos with a fade or a cut, and an optional slow zoom.</dd></div>
     <div><dt>Music</dt><dd>Ambient tracks with a queue, shuffle and a small floating player.</dd></div>
-    <div><dt>Startup</dt><dd>Keep a wallpaper so it is back after a restart.</dd></div>
+    <div><dt>Startup</dt><dd>Keep a wallpaper and it&rsquo;s back after a restart.</dd></div>
   </dl>
 </section>
 
-<section class="band" id="get" aria-labelledby="get-h">
-  <div class="lede">
-    <h2 id="get-h">Two platforms.</h2>
-    <p>Free, under the MIT licence. No account, no store, no subscription. Your files stay on your machine.</p>
+<section class="band about" id="about" aria-labelledby="about-h">
+  <div class="split about-split">
+    <div class="lede">
+      <h2 id="about-h">Why I made Pyen</h2>
+      <p>I love a desk that feels alive: northern lights drifting behind your windows, rain on the second screen, a sunset on the one you glance at between tasks. Moving wallpapers are one of the small joys of a computer, and I don&rsquo;t think anyone should have to pay for them.</p>
+      <p>So Pyen is free and open source. Anyone can read every line, change it or build it themselves.</p>
+      <p>I also wanted it to be a good guest on your computer. A wallpaper should never slow down the work in front of it, so Pyen stops drawing any screen you can&rsquo;t see and stays out of your way the rest of the time.</p>
+      <p class="signed">Paul, who made Pyen</p>
+    </div>
+    <div class="privacy panel">
+      <h3>Your desk stays yours</h3>
+      <dl class="services">
+        <div><dt>No account</dt><dd>Nothing to sign up for or log in to. Download it and it&rsquo;s yours.</dd></div>
+        <div><dt>No tracking</dt><dd>No telemetry and no analytics. Pyen doesn&rsquo;t record what you play or send anything about you anywhere.</dd></div>
+        <div><dt>All local</dt><dd>Your wallpapers, library and settings live on your computer. Nothing is uploaded.</dd></div>
+        <div><dt>Updates</dt><dd>Its one trip online is asking GitHub whether a newer version is out, and you can switch that off in Settings.</dd></div>
+        <div><dt>Yours to tune</dt><dd>Every display, its wallpaper, speed, look and when it pauses are up to you.</dd></div>
+      </dl>
+    </div>
   </div>
-  <p class="foot-note renamed">Pyen is short for Pye Engine. It was called Lumina up to version 0.6.1. Pyen keeps your library and settings. On a Mac, delete the old Lumina app after you update.</p>
-  <div class="gates">
-    <article class="gate" id="mac">
-      <div class="board slim"><p class="gate-name" data-flap="7">Mac</p><p class="gate-state" data-flap="12">Download</p></div>
-      <p>Version 0.7.0, a 3.6 MB disk image. Needs macOS 15 Sequoia or later and Apple Silicon.</p>
-      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen-0.7.0.dmg">Download for Mac</a>
-      <h3>First launch</h3>
+</section>
+
+<section class="get" id="get" aria-labelledby="get-h">
+  <div class="get-top">
+    <h2 id="get-h">Put Pyen on your desk</h2>
+    <p>Version 0.7.0. Free, open source and yours to keep, with nothing to sign up for.</p>
+  </div>
+  <div class="platforms">
+    <article class="platform panel" id="mac">
+      <h3>Mac</h3>
+      <p class="need">macOS 15 or later, Apple Silicon</p>
+      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen-0.7.0.dmg" data-get="mac">Download for Mac</a>
+      <p class="size">3.6 MB disk image</p>
+      <h4>Opening it the first time</h4>
       <ol>
-        <li>Open the disk image and drag Pyen to Applications.</li>
-        <li>Open Pyen. It isn&rsquo;t notarized by Apple yet, so macOS may block it.</li>
-        <li>If it does, go to System Settings, Privacy &amp; Security, and click Open Anyway.</li>
+        <li>Open the disk image and drag Pyen into Applications.</li>
+        <li>Open Pyen. As an independent open-source app, it needs a one-time OK from you.</li>
+        <li>In System Settings, under Privacy &amp; Security, click Open Anyway. That&rsquo;s it from then on.</li>
       </ol>
-      <p class="tested">Tested on one Mac with its built-in display. Several displays on a Mac have not been tested yet.</p>
     </article>
-    <article class="gate" id="windows">
-      <div class="board slim"><p class="gate-name" data-flap="7">Windows</p><p class="gate-state" data-flap="12">Download</p></div>
-      <p>Version 0.7.0, a 1.6 MB installer. Needs 64-bit Windows 11.</p>
-      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen_0.7.0_x64-setup.exe">Download for Windows</a>
-      <h3>First launch</h3>
+    <article class="platform panel" id="windows">
+      <h3>Windows</h3>
+      <p class="need">64-bit Windows 11</p>
+      <a class="key primary" href="https://github.com/Lyfae/Lumina/releases/download/v0.7.0/Pyen_0.7.0_x64-setup.exe" data-get="windows">Download for Windows</a>
+      <p class="size">1.6 MB installer</p>
+      <h4>Opening it the first time</h4>
       <ol>
-        <li>Run the installer. It isn&rsquo;t code-signed yet, so SmartScreen may warn you.</li>
-        <li>If it does, click More info, then Run anyway.</li>
-        <li>Open Pyen from the Start menu, then click its icon in the notification area.</li>
+        <li>Run the installer. Windows may pause to check it, as it does with most independent apps.</li>
+        <li>If it does, click More info, then Run anyway. You only do this once.</li>
+        <li>Open Pyen from the Start menu, and find its icon in the notification area.</li>
       </ol>
-      <p class="tested">Tested on one Windows 11 PC. Videos play if WebView2 supports their codec.</p>
     </article>
   </div>
-  <p class="foot-note">Checksums and earlier versions are on the <a href="https://github.com/Lyfae/Lumina/releases">releases page</a>. Prefer to build it yourself? Follow the <a href="https://github.com/Lyfae/Lumina/tree/master/windows">build notes</a>.</p>
 </section>
 </main>
 
 <footer class="plate foot">
   <span>Pyen is open source under the MIT licence.</span>
-  <span>Every wallpaper on this page is demo media drawn in code.</span>
+  <span>The desk is rendered in Blender. The Studio footage is the real app.</span>
   <a href="https://github.com/Lyfae/Lumina">Source on GitHub</a>
 </footer>
 </body>

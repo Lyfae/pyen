@@ -1,10 +1,12 @@
-import { flapRow, playful } from './flap.js';
-import { WORKS, workById, play } from './works.js';
+import { flapRow, playful } from './flap.js?v=12';
+import { WORKS, workById, play } from './works.js?v=12';
 
 const narrow = window.matchMedia('(max-width: 700px)');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 // `?still` holds the page in its settled state, for screenshots.
 const still = new URLSearchParams(location.search).has('still');
+// A still page (for screenshots) shows every section as it finally looks.
+if (still) document.documentElement.dataset.still = '';
 const announce = document.getElementById('announce');
 const say = (message) => {
   announce.textContent = message;
@@ -18,7 +20,6 @@ const here = /Windows NT/.test(agent) ? 'windows' : /Macintosh/.test(agent) && n
 const rows = new Map();
 
 function upgrade(el) {
-  if (el.hasAttribute('data-plain-narrow') && narrow.matches) return null;
   const row = flapRow(el, Number(el.dataset.flap));
   if (el.dataset.tone) row.tone(el.dataset.tone);
   rows.set(el, row);
@@ -29,31 +30,80 @@ for (const el of document.querySelectorAll('[data-flap]')) upgrade(el);
 const rowOf = (el) => rows.get(el);
 if (!still) playful(document);
 
-// The headline is laid out as board rows: two wide ones, or four on a phone.
-const headline = document.getElementById('headline');
-const headlineText = headline.textContent.trim();
-let headlineRows = [];
+// ---- Hero: the night desk -----------------------------------------------------------
 
-function buildHeadline() {
-  const lines = (narrow.matches ? headline.dataset.narrow : headline.dataset.wide).split('|');
-  const cols = narrow.matches ? 10 : 16;
-  headline.textContent = '';
-  const spoken = document.createElement('span');
-  spoken.className = 'vh';
-  spoken.textContent = headlineText;
-  headline.append(spoken);
-  headlineRows = lines.map((line) => {
-    const el = document.createElement('span');
-    el.setAttribute('aria-hidden', 'true');
-    el.textContent = line;
-    headline.append(el);
-    return { row: flapRow(el, cols), line };
-  });
+// The film starts once the page has painted its still, and never under reduced motion.
+// A phone gets the smaller cut. Pausing is the visitor's to choose and is kept.
+const film = document.querySelector('.hero-film');
+const filmKey = document.querySelector('.film-toggle');
+const wantsFilm = () => !reduced.matches && !still && sessionStorage.getItem('pyen.film') !== 'off';
+function showFilm(on) {
+  filmKey.setAttribute('aria-pressed', String(!on));
+  filmKey.textContent = on ? 'Pause the film' : 'Play the film';
+  if (!on) return void film.pause();
+  if (!film.src) film.src = narrow.matches ? film.dataset.srcNarrow : film.dataset.srcWide;
+  film.play().then(() => film.classList.add('playing')).catch(() => {});
 }
-buildHeadline();
-narrow.addEventListener('change', buildHeadline);
+filmKey.addEventListener('click', () => {
+  const on = filmKey.getAttribute('aria-pressed') === 'true';
+  sessionStorage.setItem('pyen.film', on ? 'on' : 'off');
+  showFilm(on);
+});
+if (wantsFilm()) addEventListener('load', () => showFilm(true), { once: true });
+else showFilm(false);
+// Off screen, the film stops drawing too.
+new IntersectionObserver(([entry]) => {
+  if (filmKey.getAttribute('aria-pressed') === 'true' || !film.src) return;
+  if (entry.isIntersecting) film.play().catch(() => {});
+  else film.pause();
+}).observe(film);
 
-// Rows cascade into place the first time they are seen. Until then they hold
+// The recordings of the real Studio load as they come near, play while on screen, and
+// follow the same choice as the film. Each has its own pause.
+for (const fig of document.querySelectorAll('.app-clip')) {
+  const video = fig.querySelector('video');
+  const key = fig.querySelector('.clip-toggle');
+  let near = false;
+  const show = (on) => {
+    key.setAttribute('aria-pressed', String(!on));
+    key.textContent = on ? 'Pause the recording' : 'Play the recording';
+    if (!on) return void video.pause();
+    if (!near) return;
+    if (!video.src) video.src = video.dataset.src;
+    video.play().catch(() => {});
+  };
+  key.addEventListener('click', () => show(key.getAttribute('aria-pressed') === 'true'));
+  show(!reduced.matches && !still);
+  new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting;
+    if (key.getAttribute('aria-pressed') === 'true') return;
+    if (near) show(true);
+    else video.pause();
+  }, { rootMargin: '120px 0px' }).observe(video);
+}
+
+// Past the hero, the header stays in reach on a strip of its own.
+const header = document.querySelector('.plate.top');
+new IntersectionObserver(([entry]) => header.classList.toggle('stuck', !entry.isIntersecting), { rootMargin: '-72px 0px 0px' }).observe(document.querySelector('.hero-copy'));
+
+// ---- The mark: Pyen's split-flap P --------------------------------------------------
+
+// The top half of the P falls into place once, as the page arrives, and again when the
+// pointer comes back to it after a rest.
+const flapTop = document.querySelector('.mark-flap');
+let flapRest = 0;
+function fall() {
+  if (reduced.matches || still || performance.now() < flapRest) return;
+  flapRest = performance.now() + 1600;
+  flapTop.animate(
+    [{ transform: 'rotateX(-100deg)', filter: 'brightness(0.4)' }, { transform: 'rotateX(14deg)', offset: 0.72 }, { transform: 'rotateX(0)' }],
+    { duration: 720, easing: 'cubic-bezier(0.3, 0, 0.4, 1)', fill: 'backwards', delay: 120 },
+  );
+}
+document.fonts.ready.then(fall);
+document.querySelector('.brand').addEventListener('pointerenter', fall);
+
+// The readings cascade into place the first time they are seen. Until then they hold
 // their real text, so nothing is ever blank if the cascade does not run.
 function arrive(list, delay = 0) {
   if (reduced.matches || still) return;
@@ -76,14 +126,9 @@ const arrivals = new IntersectionObserver(
   },
   { threshold: 0.35 },
 );
-for (const board of document.querySelectorAll('.band .board')) arrivals.observe(board);
+for (const panel of document.querySelectorAll('.meter')) arrivals.observe(panel);
 
-document.fonts.ready.then(() => {
-  const hero = [...document.querySelectorAll('.departures [data-flap]')].map((el) => ({ row: rowOf(el), line: rowOf(el).text }));
-  arrive([...headlineRows, ...hero], 260);
-});
-
-// ---- Hero: the departures board ---------------------------------------------------
+// ---- Pauses: a desktop you can cover -------------------------------------------------
 
 // One display at a time is on the big screen. Each keeps its own window: none, open or
 // full. As in the app, only a window that fills the screen pauses a wallpaper.
@@ -97,7 +142,7 @@ const SIZE_MS = 380; // matches .win in the stylesheet
 const departures = [...document.querySelectorAll('.dep')].map((el, index) => {
   const work = workById(el.dataset.work);
   const player = play(el.querySelector('canvas'), work, { maxPixels: 120_000, time: 8 + index * 9 });
-  const status = rowOf(el.querySelector('.dep-status [data-flap]'));
+  const status = el.querySelector('.dep-state');
   const frames = el.querySelector('.dep-frames b');
   const dep = {
     el,
@@ -112,8 +157,7 @@ const departures = [...document.querySelectorAll('.dep')].map((el, index) => {
       el.dataset.state = dep.paused ? 'paused' : 'on';
       player.pause(dep.paused);
       if (dep === shown) stage.pause(dep.paused);
-      status.tone(dep.paused ? 'amber' : '');
-      status.set(dep.paused ? 'Paused' : 'On view');
+      status.textContent = dep.paused ? 'Paused' : 'On view';
     },
     count() {
       frames.textContent = player.frames.toLocaleString('en');
@@ -140,8 +184,8 @@ function drawWindow() {
   win.querySelector('.win-text').textContent = full
     ? `You can\u2019t see it, so Pyen stopped drawing it. On our test ${label}, that takes a 4K video from ${items.get('video-4k').cpu} of one processor core to ${items.get('paused').cpu}.`
     : 'You can still see it around this window, so it keeps going.';
-  sizeKey.textContent = full ? 'Shrink the window' : 'Maximize the window';
-  win.querySelector('.win-size').setAttribute('aria-label', full ? 'Shrink the window' : 'Maximize the window');
+  sizeKey.textContent = full ? 'Restore the window' : 'Maximize the window';
+  win.querySelector('.win-size').setAttribute('aria-label', full ? 'Restore the window' : 'Maximize the window');
 }
 
 function showDisplay(dep) {
@@ -159,7 +203,7 @@ function showDisplay(dep) {
   say(`Display ${dep.number}, ${dep.work.title}, is on the big screen.`);
 }
 
-function setWindow(next) {
+function setWindow(next, { quiet = false } = {}) {
   const dep = shown;
   const before = dep.window;
   if (next === before) return;
@@ -179,7 +223,7 @@ function setWindow(next) {
     if (next === 'full') setTimeout(() => departures.forEach((each) => each.apply()), calm() ? 0 : SIZE_MS);
     else dep.apply();
   }
-  say(
+  if (!quiet) say(
     next === 'full'
       ? `The window fills display ${dep.number}. ${dep.work.title} is paused.`
       : next === 'open'
@@ -243,11 +287,16 @@ let touched = false;
 const concourse = document.querySelector('.concourse');
 for (const type of ['pointerenter', 'pointerdown', 'focusin']) concourse.addEventListener(type, () => (touched = true), { once: true });
 function selfDemo() {
-  if (touched || calm() || document.hidden || window.scrollY > 200) return;
-  const steps = [['open', 0], ['full', 2200], ['none', 6800]];
-  for (const [state, delay] of steps) setTimeout(() => !touched && setWindow(state), delay);
+  if (touched || calm() || document.hidden) return;
+  const steps = [['open', 600], ['full', 2800], ['none', 7400]];
+  for (const [state, delay] of steps) setTimeout(() => !touched && setWindow(state, { quiet: true }), delay);
 }
-setTimeout(selfDemo, 3600);
+const demoSeen = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  demoSeen.disconnect();
+  selfDemo();
+}, { threshold: 0.6 });
+demoSeen.observe(document.getElementById('desk'));
 
 // Coming back to the tab: everything was paused while you were away.
 let hiddenAt = 0;
@@ -265,15 +314,23 @@ document.addEventListener('visibilitychange', () => {
 
 // ---- Screens: each display changes on its own -------------------------------------
 
-const hungTitles = [...document.querySelectorAll('#screens [data-title]')].map(rowOf);
-for (const figure of document.querySelectorAll('.rail .hung')) {
+const hungTitles = [...document.querySelectorAll('#screens [data-title]')];
+const onScreens = [];
+for (const figure of document.querySelectorAll('#screens .screen')) {
   const index = Number(figure.dataset.row);
   let at = WORKS.findIndex((work) => work.id === figure.dataset.work);
-  const player = play(figure.querySelector('canvas'), WORKS[at], { maxPixels: 420_000, time: 14 + index * 11 });
+  onScreens[index] = at;
+  const canvas = figure.querySelector('canvas');
+  const player = play(canvas, WORKS[at], { maxPixels: 420_000, time: 14 + index * 11 });
+  // These are the display's own settings, so they stay when its wallpaper changes.
+  player.rate = Number(figure.dataset.rate || 1);
+  if (figure.dataset.brightness) canvas.style.filter = `brightness(${figure.dataset.brightness})`;
   figure.querySelector('[data-change]').addEventListener('click', () => {
-    at = (at + 1) % WORKS.length;
+    do at = (at + 1) % WORKS.length;
+    while (onScreens.includes(at));
+    onScreens[index] = at;
     player.set(WORKS[at]);
-    hungTitles[index].set(WORKS[at].title);
+    hungTitles[index].textContent = WORKS[at].title;
     say(`Display ${index + 1} now shows ${WORKS[at].title}.`);
   });
 }
@@ -282,9 +339,9 @@ for (const figure of document.querySelectorAll('.rail .hung')) {
 
 const preview = play(document.getElementById('preview-canvas'), WORKS[0], { maxPixels: 260_000 });
 const desktop = play(document.getElementById('desktop-canvas'), WORKS[0], { maxPixels: 520_000 });
-const previewTitle = rowOf(document.getElementById('preview-title'));
-const previewStatus = rowOf(document.getElementById('preview-status'));
-const desktopTitle = rowOf(document.getElementById('desktop-title'));
+const previewTitle = document.getElementById('preview-title');
+const previewStatus = document.getElementById('preview-status');
+const desktopTitle = document.getElementById('desktop-title');
 const applyKey = document.getElementById('apply-key');
 const applyHint = document.getElementById('apply-hint');
 const library = document.querySelector('.library');
@@ -294,9 +351,9 @@ let live = WORKS[0];
 function syncApply() {
   const pending = staged !== live;
   applyKey.disabled = !pending;
-  previewStatus.tone(pending ? 'amber' : '');
-  previewStatus.set(pending ? 'Staged' : 'In sync');
-  applyHint.textContent = pending ? `${staged.title} is staged. The desktop still shows ${live.title}.` : 'Pick one to stage it.';
+  previewStatus.dataset.state = pending ? 'paused' : 'on';
+  previewStatus.textContent = pending ? 'Staged' : 'In sync';
+  applyHint.textContent = pending ? `Previewing ${staged.title}. Your desktop is still showing ${live.title}.` : 'Pick a wallpaper to try it in the preview.';
   for (const button of library.children) button.setAttribute('aria-pressed', String(button.dataset.work === staged.id));
 }
 
@@ -309,21 +366,24 @@ WORKS.forEach((work, i) => {
   button.append(canvas);
   library.append(button);
   // Library thumbnails are stills, as they are in Studio.
-  play(canvas, work, { maxPixels: 60_000, time: 20 + i * 7 }).pause(true);
+  const still = 20 + i * 7;
+  play(canvas, work, { maxPixels: 60_000, time: still }).pause(true);
   button.addEventListener('click', () => {
+    if (staged !== work) preview.time = still;
     staged = work;
     preview.set(work);
-    previewTitle.set(work.title);
+    previewTitle.textContent = work.title;
     syncApply();
   });
 });
 
 applyKey.addEventListener('click', () => {
   live = staged;
+  desktop.time = preview.time;
   desktop.set(live);
-  desktopTitle.set(live.title);
+  desktopTitle.textContent = live.title;
   syncApply();
-  applyHint.textContent = `${live.title} is on the desktop.`;
+  applyHint.textContent = `Done. ${live.title} is now on your desktop.`;
   say(`${live.title} applied to the desktop.`);
 });
 
@@ -365,15 +425,14 @@ function lightTiles(count) {
 function read({ aloud = false } = {}) {
   const { items } = measured[system];
   const figure = items.get(scenario);
-  for (const name of ['cpu', 'memory', 'gpu']) reading(name).set(figure[name], { even: true });
-  usage.querySelector('[data-gpu]').hidden = !figure.gpu;
+  for (const name of ['cpu', 'memory']) reading(name).set(figure[name], { even: true });
+  reading('gpu').set(figure.gpu || 'N/A', { even: true });
+  usage.querySelector('[data-gpu] dt span').textContent = figure.gpu ? 'its busiest part' : 'not separable on a Mac';
   const count = Math.round(parseFloat(figure.cpu) * 10);
   lightTiles(count);
-  usage.querySelector('.tiles-note').textContent = `1,000 tiles make one processor core. Pyen is using ${count || 'none'} of them.`;
+  usage.querySelector('.tiles-note').textContent = `This grid is one processor core, split into 1,000 tiles. Pyen is lighting ${count || 'none'} of them.`;
   usageNote.textContent = figure.note;
   for (const key of usageKeys.children) key.setAttribute('aria-pressed', String(key.dataset.scenario === scenario));
-  for (const row of duelRows.children) row.setAttribute('aria-pressed', String(row.dataset.scenario === scenario));
-  showDuel(scenario);
   if (aloud) say(`${figure.label}: CPU ${figure.cpu} of one core, memory ${figure.memory}${figure.gpu ? `, GPU ${figure.gpu}` : ''}.`);
 }
 
@@ -418,82 +477,15 @@ const versus = [...document.querySelectorAll('.versus')].map((card, index) => {
   };
   card.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && soon(true, 80));
   card.addEventListener('pointerleave', (event) => event.pointerType === 'mouse' && soon(false, 160));
+  let hovering = false;
+  card.addEventListener('pointerenter', (event) => (hovering = event.pointerType === 'mouse'));
+  card.addEventListener('pointerleave', () => (hovering = false));
   card.addEventListener('click', () => {
     clearTimeout(intent);
-    show(!flipped);
+    show(hovering ? true : !flipped);
   });
   return show;
 });
-
-// Mac and Windows as paired bars, on one scale for each metric.
-const duel = document.querySelector('.duel');
-const duelRows = duel.querySelector('.duel-rows');
-const duelFlap = (name) => rowOf(duel.querySelector(`[data-duel="${name}"]`));
-let metric = 'cpu';
-
-for (const [id, { label }] of measured.windows.items) {
-  const row = document.createElement('button');
-  row.type = 'button';
-  row.className = 'duel-row';
-  row.dataset.scenario = id;
-  const name = document.createElement('span');
-  name.className = 'duel-name';
-  name.textContent = label;
-  const bars = document.createElement('span');
-  bars.className = 'duel-bars';
-  for (const side of SYSTEMS) {
-    const line = document.createElement('span');
-    line.dataset.side = side;
-    const who = document.createElement('span');
-    who.className = 'vh';
-    who.textContent = side === 'mac' ? ' Mac ' : ' Windows ';
-    const bar = document.createElement('i');
-    const value = document.createElement('span');
-    value.className = 'duel-value';
-    line.append(who, bar, value);
-    bars.append(line);
-  }
-  row.append(name, bars);
-  row.addEventListener('pointerenter', () => soonDuel(id));
-  row.addEventListener('focus', () => showDuel(id));
-  row.addEventListener('click', () => pickScenario(id));
-  duelRows.append(row);
-}
-duelRows.addEventListener('pointerleave', () => soonDuel(scenario));
-
-// The readout waits for the mouse to settle on a row.
-let duelIntent = 0;
-function soonDuel(id) {
-  clearTimeout(duelIntent);
-  duelIntent = setTimeout(() => showDuel(id), 90);
-}
-
-function showDuel(id) {
-  clearTimeout(duelIntent);
-  duelFlap('label').set(measured.windows.items.get(id).label, { even: true });
-  for (const side of SYSTEMS) duelFlap(side).set(measured[side].items.get(id)[metric], { even: true });
-}
-
-function drawDuel() {
-  const value = (side, id) => measured[side].items.get(id)[metric];
-  const max = Math.max(...SYSTEMS.flatMap((side) => [...measured[side].items.keys()].map((id) => parseFloat(value(side, id)))));
-  for (const row of duelRows.children) {
-    for (const line of row.querySelectorAll('[data-side]')) {
-      const text = value(line.dataset.side, row.dataset.scenario);
-      line.style.setProperty('--part', parseFloat(text) / max);
-      line.querySelector('.duel-value').textContent = text;
-    }
-  }
-  for (const key of duel.querySelectorAll('[data-metric]')) key.setAttribute('aria-pressed', String(key.dataset.metric === metric));
-  showDuel(scenario);
-}
-for (const key of duel.querySelectorAll('[data-metric]')) {
-  key.addEventListener('click', () => {
-    metric = key.dataset.metric;
-    drawDuel();
-    say(metric === 'cpu' ? 'Comparing CPU, as a share of one core.' : 'Comparing memory.');
-  });
-}
 
 function pickSystem(name, options) {
   system = name;
@@ -502,9 +494,8 @@ function pickSystem(name, options) {
   for (const show of versus) show();
 }
 for (const key of systems.children) key.addEventListener('click', () => pickSystem(key.dataset.system, { aloud: true }));
-for (const el of [systems, usage, document.querySelector('.versus-row'), duel]) el.hidden = false;
+for (const el of [systems, usage, document.querySelector('.versus-row')]) el.hidden = false;
 document.querySelector('.figures').open = false;
-drawDuel();
 pickSystem(system);
 
 // ---- Studio: the same ranges and the same maths as the app's Adjust sheet --------------
@@ -553,9 +544,10 @@ tune();
 // On a Mac or a Windows PC, the key for the other system steps back.
 for (const key of document.querySelectorAll('[data-get]')) {
   if (here) key.classList.toggle('primary', key.dataset.get === here);
-  // The file downloads in place, so bring its first-launch steps into view.
   key.addEventListener('click', (event) => {
+    say(`Pyen 0.7.0 for ${key.dataset.get === 'mac' ? 'Mac' : 'Windows'} is downloading. Its first-launch steps are below.`);
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-    document.getElementById(key.dataset.get).scrollIntoView();
+    // The file downloads in place, so bring its first-launch steps into view.
+    document.getElementById(key.dataset.get).scrollIntoView({ behavior: 'instant', block: 'start' });
   });
 }

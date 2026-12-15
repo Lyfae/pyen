@@ -124,7 +124,7 @@ export function flapRow(el, length, { align = 'left' } = {}) {
     /// Fills the row with scrambled characters, ready to cascade into real text.
     scramble() {
       if (reduced.matches) return;
-      cells.forEach((cell, i) => cell.put(DRUM[1 + ((i * 7 + length * 3) % 26)]));
+      cells.forEach((cell, i) => cell.put(DRUM[27 + ((i * 7 + length * 3) % 10)]));
     },
     tone(name) {
       el.dataset.tone = name || '';

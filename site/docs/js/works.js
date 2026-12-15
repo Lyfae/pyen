@@ -313,6 +313,7 @@ export const workById = (id) => WORKS.find((work) => work.id === id);
 
 const players = new Set();
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+const FADE = 350; // ms
 let ticking = false;
 let last = 0;
 
@@ -398,8 +399,27 @@ export function play(canvas, work, { maxPixels = 900_000, time = 20 } = {}) {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       p.work.draw(ctx, canvas.width, canvas.height, p.time);
+      // A change of wallpaper dissolves from the last frame of the old one.
+      if (p.fade) {
+        const k = (performance.now() - p.fade.at) / FADE;
+        if (k >= 1) p.fade = null;
+        else {
+          ctx.globalAlpha = 1 - k * k * (3 - 2 * k);
+          ctx.drawImage(p.fade.from, 0, 0, canvas.width, canvas.height);
+          ctx.globalAlpha = 1;
+          p.dirty = true;
+        }
+      }
     },
     set(next) {
+      if (next === p.work) return;
+      if (!reduced.matches && canvas.width > 2) {
+        const from = p.fade?.from || document.createElement('canvas');
+        from.width = canvas.width;
+        from.height = canvas.height;
+        from.getContext('2d').drawImage(canvas, 0, 0);
+        p.fade = { from, at: performance.now() };
+      }
       p.work = next;
       p.dirty = true;
       schedule();

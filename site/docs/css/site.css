@@ -1,4 +1,5 @@
-/* Pyen landing page: a station departure board for your screens. */
+/* pyen.app: a desk at night. Walnut, felt and aluminium, lit by the screens and one lamp.
+   The split-flap survives in two places: Pyen's mark, and the live readings. */
 
 @font-face {
   font-family: "Barlow Condensed";
@@ -26,25 +27,25 @@
 }
 
 :root {
-  --steel: #2b2e33;
-  --steel-lit: #3a3e44;
-  --steel-edge: #50555c;
-  --panel: #0a0a0b;
-  --flap: #222226;
-  --flap-low: #18181b;
+  --night: #08090c;
+  --room: #101217;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --paper: #f1ede6;
+  --mist: #aeb0b8;
+  --lamp: #f2b56b;
+  --lamp-hi: #f7c88b;
+  --lamp-ink: #1d1307;
+  --aurora: #7fdccf;
+  --flap: #1d1e23;
+  --flap-low: #15161a;
   --hinge: #050506;
-  --letter: #f3f2ee;
-  --text: #eeeef0;
-  --text-2: #b9bcc2;
-  --amber: #ffb000;
-  --amber-ink: #17120a;
-  --green: #5fd38d;
-  --red: #e2655c;
-  --off: #4a4d53;
+  --letter: var(--paper);
   --condensed: "Barlow Condensed", "Arial Narrow", sans-serif;
   --body: "Barlow", system-ui, sans-serif;
-  --pad: clamp(1rem, 3vw, 2.5rem);
+  --pad: clamp(1.25rem, 4vw, 3.5rem);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --edge: clamp(64px, 9vw, 132px);
 }
 
 *,
@@ -55,35 +56,38 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
-  scrollbar-color: var(--steel-edge) var(--steel);
+  scroll-padding-top: 5rem;
+  scrollbar-color: #3a3d45 var(--night);
+  background: var(--night);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  color: var(--text);
-  font: 400 1.0625rem/1.5 var(--body);
-  /* Brushed steel: fine vertical grain over a slow light-to-dark fall. */
-  background-color: var(--steel);
-  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px),
-    linear-gradient(var(--steel-lit), var(--steel) 38rem);
-  background-attachment: scroll;
+  color: var(--paper);
+  font: 400 1.0625rem/1.55 var(--body);
+  background: var(--night);
   -webkit-font-smoothing: antialiased;
+  caret-color: var(--lamp);
 }
 
 ::selection {
-  background: var(--amber);
-  color: var(--amber-ink);
+  background: var(--lamp);
+  color: var(--lamp-ink);
 }
 
 a {
   color: inherit;
-  text-underline-offset: 0.2em;
+  text-decoration-color: rgba(242, 181, 107, 0.6);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+a:hover {
+  text-decoration-color: var(--lamp);
 }
 
 :focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--lamp);
   outline-offset: 3px;
 }
 
@@ -102,304 +106,593 @@ a {
   top: -4rem;
   z-index: 10;
   padding: 0.6rem 1rem;
-  background: var(--amber);
-  color: var(--amber-ink);
+  border-radius: 999px;
+  background: var(--lamp);
+  color: var(--lamp-ink);
   font-weight: 600;
 }
 .skip:focus {
-  top: 0.5rem;
+  top: 0.75rem;
 }
 
-/* ---- Steel plates: header and footer ------------------------------------- */
+h2 {
+  margin: 0 0 1rem;
+  font: 700 clamp(2.6rem, 5.6vw, 4.75rem) / 0.94 var(--condensed);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+h3 {
+  margin: 0 0 0.6rem;
+  font: 700 clamp(1.5rem, 2.2vw, 1.85rem) / 1.05 var(--condensed);
+  letter-spacing: 0.005em;
+}
+h4 {
+  margin: 1.75rem 0 0.6rem;
+  font: 600 1rem/1.3 var(--body);
+}
+
+/* ---- Header and footer ------------------------------------------------------------ */
 
 .plate {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem 2rem;
-  padding: 0.9rem var(--pad);
+  padding: 1.1rem var(--pad);
 }
-
+.plate.top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  background: linear-gradient(rgba(5, 5, 7, 0.7), transparent);
+  transition: background-color 0.3s var(--ease), padding 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.plate.top.stuck {
+  padding-block: 0.6rem;
+  background: rgba(8, 9, 12, 0.86);
+  box-shadow: 0 1px 0 var(--line);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+:target,
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font: 700 1.5rem/1 var(--condensed);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  gap: 0.65rem;
+  margin-right: auto;
+  font: 700 1.6rem/1 var(--condensed);
+  letter-spacing: 0.02em;
   text-decoration: none;
 }
-.brand img {
-  border-radius: 7px;
+/* Pyen's mark as a split flap: the top half is its own leaf on a hinge. */
+.mark {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 36px;
+  perspective: 120px;
 }
-
+.mark img {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+.mark img:first-child {
+  clip-path: inset(50% 0 0 0);
+}
+.mark-flap {
+  clip-path: inset(0 0 50% 0);
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
 nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  font: 600 1.0625rem/1 var(--condensed);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  gap: 0.25rem 1.75rem;
+  font-weight: 600;
+  font-size: 1rem;
 }
 nav a {
   padding: 0.5rem 0;
-  color: var(--text-2);
+  color: #d6d6da;
   text-decoration: none;
   transition: color 0.15s;
 }
 nav a:hover {
-  color: var(--letter);
+  color: var(--lamp);
 }
-
 .foot {
   flex-wrap: wrap;
-  margin-top: clamp(4rem, 9vw, 7rem);
-  padding-block: 1.5rem 2rem;
-  border-top: 1px solid var(--steel-edge);
-  color: var(--text-2);
+  justify-content: space-between;
+  padding-block: 2rem 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--mist);
   font-size: 0.9375rem;
 }
 
-/* ---- Keys: the buttons set into the steel -------------------------------- */
+/* ---- Keys ------------------------------------------------------------------------ */
 
 .key {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.9rem;
-  padding: 0.55rem 1.3rem;
-  border: 1px solid var(--steel-edge);
-  border-radius: 3px;
-  background: var(--panel);
-  color: var(--letter);
-  font: 700 1.125rem/1.1 var(--condensed);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  min-height: 3rem;
+  padding: 0.6rem 1.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--paper);
+  font: 600 1.0625rem/1.1 var(--body);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, transform 0.08s;
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.1s;
 }
 .key:hover:not(:disabled) {
-  border-color: var(--letter);
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.1);
 }
-.key:active {
+.key:active:not(:disabled) {
   transform: translateY(1px);
 }
 .key.primary {
-  border-color: var(--amber);
-  background: var(--amber);
-  color: var(--amber-ink);
+  border-color: var(--lamp);
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  box-shadow: 0 0.5rem 1.25rem -0.5rem rgba(0, 0, 0, 0.7);
 }
 .key.primary:hover:not(:disabled) {
-  background: #ffc233;
-  border-color: #ffc233;
+  border-color: var(--lamp-hi);
+  background: var(--lamp-hi);
 }
 .key.small {
-  min-height: 2.25rem;
-  padding: 0.35rem 0.8rem;
+  min-height: 2.4rem;
+  padding: 0.4rem 1rem;
   font-size: 0.9375rem;
-  background: var(--flap-low);
 }
 .key[aria-pressed="true"] {
-  border-color: var(--amber);
-  color: var(--amber);
+  border-color: var(--lamp);
+  background: rgba(242, 181, 107, 0.14);
+  color: var(--lamp-hi);
 }
 .key:disabled {
-  border-color: var(--steel-edge);
-  background: var(--flap-low);
-  color: #8d9097;
+  border-color: var(--line);
+  background: transparent;
+  color: #8b8e96;
+  box-shadow: none;
   cursor: default;
-  transform: none;
 }
 
-/* ---- Boards and flaps ---------------------------------------------------- */
-
-.board {
-  container-type: inline-size;
-  padding: clamp(0.9rem, 2.2vw, 1.75rem);
-  border: 1px solid var(--steel-edge);
-  border-radius: 5px;
-  background: var(--panel);
-  box-shadow: 0 1.5rem 2.5rem -1.25rem rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-.board.slim {
-  padding: clamp(0.75rem, 1.6vw, 1.25rem);
-}
-
-.flap {
-  display: block;
-}
-.cells {
-  display: flex;
-  gap: var(--gap, 3px);
-}
-.c {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--cw);
-  height: calc(var(--cw) * 1.5);
-  overflow: hidden;
-  border-radius: max(2px, calc(var(--cw) * 0.07));
-  background: linear-gradient(var(--flap) 0 49%, var(--hinge) 49% 51.5%, var(--flap-low) 51.5%);
-  color: var(--letter);
-  font: 700 calc(var(--cw) * 1.28) / 1 var(--condensed);
-}
-.g {
-  /* Capitals sit a little high in their box; nudge them onto the hinge. */
-  transform: translateY(-0.03em);
-}
-/* The falling flap: the top half darkens and folds away, showing the next letter. */
-.c::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 50% 0;
-  background: linear-gradient(#34343a, #1b1b1f);
-  transform-origin: 50% 100%;
-  transform: scaleY(0);
-}
-.c.fa::after {
-  animation: flap-a 50ms linear;
-}
-.c.fb::after {
-  animation: flap-b 50ms linear;
-}
-.c.home::after {
-  animation-duration: 180ms;
-  animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
-}
-@keyframes flap-a {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0); }
-}
-@keyframes flap-b {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0); }
-}
-
-/* Under the pointer, or in the path of a wave, a flap warms up and cools down. */
-.c.lit-a {
-  animation: lit-a 0.7s ease-out var(--after, 0ms);
-}
-.c.lit-b {
-  animation: lit-b 0.7s ease-out var(--after, 0ms);
-}
-@keyframes lit-a {
-  from { color: var(--amber); }
-}
-@keyframes lit-b {
-  from { color: var(--amber); }
-}
-
-[data-tone="amber"] .c {
-  color: var(--amber);
-}
-[data-tone="dim"] .c {
-  color: var(--red);
-}
-
-.lamp {
-  flex: none;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  background: var(--off);
-  transition: background-color 0.2s;
-}
-[data-state="on"] .lamp {
-  background: var(--green);
-}
-[data-state="paused"] .lamp {
-  background: var(--amber);
-}
-
-/* Column heads, shared by every board. */
-[role="columnheader"],
-.reasons thead th {
-  color: var(--text-2);
-  font: 600 0.875rem/1 var(--condensed);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-align: left;
-}
-
-/* ---- Hero ---------------------------------------------------------------- */
+/* ---- Hero ------------------------------------------------------------------------ */
 
 .hero {
-  padding: 0.25rem var(--pad) 0;
-}
-
-.headline {
-  --cols: 16;
-  --gap: clamp(2px, 0.35cqi, 5px);
-  --cw: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  position: relative;
   display: grid;
-  gap: clamp(4px, 0.7cqi, 9px);
+  align-items: end;
+  min-height: min(100svh, 62rem);
+  padding: 7rem var(--pad) clamp(2.5rem, 7vh, 5rem);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--night);
+}
+.hero-poster img,
+.hero-film {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.hero-film {
+  opacity: 0;
+  transition: opacity 1.4s var(--ease);
+}
+.hero-film.playing {
+  opacity: 1;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, var(--night) 3%, rgba(8, 9, 12, 0.84) 26%, rgba(8, 9, 12, 0) 54%),
+    linear-gradient(to right, rgba(8, 9, 12, 0.78), rgba(8, 9, 12, 0.35) 38%, rgba(8, 9, 12, 0) 62%);
+}
+.hero-copy {
+  max-width: 50rem;
+}
+.hero-title {
   margin: 0;
-  /* Before the script runs, the plain words stand in at headline size. */
-  font: 700 clamp(2.5rem, 9cqi, 6rem) / 1 var(--condensed);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 700 clamp(3.25rem, 8vw, 6rem) / 0.9 var(--condensed);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
-
-.lost .headline {
-  --cols: 9;
+.hero-copy > p:not(.film-note, .needs, .on-phone) {
+  max-width: 36rem;
+  margin: 1.2rem 0 1.8rem;
+  color: #dcdbd8;
+  font-size: clamp(1.125rem, 1.5vw, 1.3rem);
+  line-height: 1.45;
 }
-
-.pitch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2.5rem;
-  margin: clamp(1rem, 2cqi, 1.5rem) 0;
+.needs {
+  margin: 1rem 0 0;
+  color: var(--mist);
+  font-size: 0.9375rem;
 }
-.pitch p {
-  max-width: 44rem;
-  margin: 0;
-  font-size: clamp(1.0625rem, 1.5cqi, 1.25rem);
-  line-height: 1.4;
+.on-phone {
+  display: none;
 }
 .actions {
   display: flex;
-  flex: none;
-  gap: 0.6rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.film-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  margin: 1.75rem 0 0;
+  color: var(--mist);
+  font-size: 0.875rem;
+}
+.film-toggle {
+  padding: 0.3rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+.film-toggle:hover {
+  border-color: var(--lamp);
 }
 
-/* A big live desktop, and beside it the board for all three displays. */
-.concourse {
-  display: grid;
-  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
-  gap: clamp(1rem, 2.4cqi, 1.75rem);
-}
-.desk {
+/* ---- Sections -------------------------------------------------------------------- */
+
+.band {
   position: relative;
+  padding: clamp(7rem, 15vw, 12rem) var(--pad) 0;
+}
+/* Between sections, a thread of lamplight. It draws itself across as the section arrives. */
+.band::before {
+  content: "";
+  position: absolute;
+  top: clamp(3rem, 6vw, 5rem);
+  left: var(--pad);
+  right: var(--pad);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(242, 181, 107, 0), rgba(242, 181, 107, 0.45) 50%, rgba(242, 181, 107, 0));
+  pointer-events: none;
+}
+.band:has(> .still:first-child) {
+  padding-top: clamp(3rem, 6vw, 5rem);
+}
+.lede {
+  max-width: 44rem;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+.lede p {
+  margin: 0;
+  color: var(--mist);
+  font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+.split .lede {
+  margin-bottom: 0;
+}
+.foot-note {
+  max-width: 48rem;
+  margin: 1.25rem 0 0;
+  color: var(--mist);
+  font-size: 0.9375rem;
+}
+
+/* The renders that open a section run the full width of the page and fade into it. */
+/* Recordings of the real Studio, framed as the window they were taken from. */
+.app-clip {
+  max-width: 64rem;
+  margin: clamp(3rem, 6vw, 5rem) auto 0;
+}
+.app-window {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #1a2f2a;
+  box-shadow: 0 2.5rem 5rem -2rem rgba(0, 0, 0, 0.9);
+}
+.app-window video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.app-clip .film-note {
+  margin-top: 1rem;
+}
+#studio .app-clip {
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.still {
+  position: relative;
+  margin: 0 calc(var(--pad) * -1) clamp(2.5rem, 5vw, 4rem);
+}
+.still img {
+  display: block;
+  width: 100%;
+  height: clamp(18rem, 50vw, 44rem);
+  object-fit: cover;
+}
+.still::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--night), rgba(8, 9, 12, 0) 18%, rgba(8, 9, 12, 0) 70%, var(--night));
+  pointer-events: none;
+}
+#screens .still img {
+  object-position: 55% 40%;
+}
+
+/* Felt: the panels are cut from the same cloth as the desk mat. */
+.panel {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  background: #121318 url("../media/felt.webp") center / cover;
+  box-shadow: 0 1.75rem 3rem -1.75rem rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* ---- The desk the demo screens stand on ------------------------------------------ */
+
+/* Screens in the first row, captions in the second; the desk runs under the first row
+   at full width, and each stand's foot lands on its top. */
+.desk-scene {
+  display: grid;
+  grid-template-rows: auto auto;
+  column-gap: clamp(1rem, 3vw, 2.75rem);
+  row-gap: calc(var(--edge) * 0.42 + 1rem);
+  isolation: isolate;
+}
+.desk-scene::before {
+  content: "";
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-self: end;
+  z-index: -1;
+  height: var(--edge);
+  margin: 0 calc(var(--pad) * -1) calc(var(--edge) * -0.5);
+  background: url("../media/desk-edge.webp") 50% 100% / cover no-repeat;
+  filter: brightness(0.7) saturate(0.85);
+}
+/* Where a desk starts mid-page, its end fades into the dark instead of being cut. */
+.split .desk-scene::before {
+  margin-left: -6%;
+  mask-image: linear-gradient(to right, transparent, #000 18%);
+}
+/* Four screens as on the rendered desk: a 27-inch either side of a 32-inch, and a
+   27-inch on its end, set close and turned in a gentle arc towards the chair. */
+.desk-scene.quad {
+  grid-template-columns: 1fr 1.19fr 1fr 0.5625fr;
+  column-gap: clamp(6px, 0.8vw, 12px);
+}
+.quad .monitor {
+  transition: transform 0.6s var(--ease);
+}
+.quad .screen:nth-of-type(1) .monitor {
+  transform: perspective(1400px) rotateY(18deg);
+  transform-origin: 100% 50%;
+}
+.quad .screen:nth-of-type(3) .monitor {
+  transform: perspective(1400px) rotateY(-18deg);
+  transform-origin: 0 50%;
+}
+.quad .screen:nth-of-type(4) .monitor {
+  transform: perspective(1400px) rotateY(-30deg);
+  transform-origin: 0 50%;
+}
+.screen:nth-of-type(4) {
+  grid-column: 4;
+}
+.desk-scene.pair {
+  grid-template-columns: 4fr 7fr;
+}
+.desk-scene.solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.screen {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  margin: 0;
+}
+.screen:nth-of-type(2) {
+  grid-column: 2;
+}
+.screen:nth-of-type(3) {
+  grid-column: 3;
+}
+.screen:nth-of-type(1) {
+  grid-column: 1;
+}
+.on-desk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.monitor {
+  position: relative;
+  width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 6px solid #000;
-  border-radius: 4px;
-  outline: 1px solid #2c2c31;
+  border: clamp(5px, 0.6vw, 9px) solid #050506;
+  border-radius: 8px;
   background: #000;
+  outline: 1px solid #2a2c31;
+  box-shadow: 0 2rem 3rem -1.5rem rgba(0, 0, 0, 0.9);
 }
-.desk > canvas,
-.tile canvas,
 .monitor canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+.tall .monitor {
+  aspect-ratio: 9 / 16;
+}
+/* Brushed aluminium: a neck, and a foot seen from just above. */
+.stand {
+  position: relative;
+  width: clamp(54px, 26%, 150px);
+  height: clamp(26px, 3.6vw, 52px);
+}
+.stand::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: clamp(9px, 9%, 16px);
+  height: calc(100% - 6px);
+  translate: -50% 0;
+  background: linear-gradient(90deg, #4d5056, #a6a9af 40%, #6e7177 70%, #3d4045);
+}
+.stand::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(#b7babf, #6c6f75 55%, #2b2d31);
+  box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.8);
+}
+.screen figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: start;
+  gap: 0.2rem 0.75rem;
+}
+.screen-title {
+  font: 700 1.35rem/1.1 var(--condensed);
+}
+.screen-spec {
+  flex-basis: 100%;
+  color: var(--mist);
+  font-size: 0.9375rem;
+}
+.screen-title + .screen-spec {
+  margin-bottom: 0.4rem;
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--mist);
+  font-size: 0.9375rem;
+}
+.state::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--aurora);
+  transition: background-color 0.2s;
+}
+[data-state="paused"] .state::before,
+.state[data-state="paused"]::before {
+  background: var(--lamp);
+}
+
+/* ---- Apply ----------------------------------------------------------------------- */
+
+.library {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 2rem;
+}
+.library button {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: #000;
+  cursor: pointer;
+}
+.library canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.35s var(--ease);
+}
+.library button:hover canvas {
+  transform: scale(1.06);
+}
+.library button[aria-pressed="true"] {
+  outline: 2px solid var(--lamp);
+  outline-offset: 2px;
+}
+.library button:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+.apply-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+}
+/* The hint has a line of its own and room for two, so its messages never move the page. */
+.hint {
+  flex-basis: 100%;
+  min-height: calc(2 * 1.45em);
+  color: var(--mist);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.preview .monitor {
+  border-width: clamp(4px, 0.45vw, 6px);
+}
+
+/* ---- Pauses ---------------------------------------------------------------------- */
+
+.concourse {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.75rem);
+  align-items: start;
+}
+.desk {
+  container-type: inline-size;
 }
 .desk > .key {
   position: absolute;
   bottom: 8%;
   left: 50%;
   translate: -50% 0;
-  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.5);
 }
 .desk [hidden] {
   display: none;
 }
-
+.board-note {
+  color: var(--mist);
+  font-size: 0.9375rem;
+}
 /* The demo window. Maximized, it hides the wallpaper completely. */
 .win {
   position: absolute;
@@ -514,9 +807,7 @@ nav a:hover {
   text-wrap: balance;
 }
 .win-body .win-lead {
-  font: 700 clamp(1.35rem, 3cqi, 2rem) / 1.05 var(--condensed);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 700 clamp(1.5rem, 3.4cqi, 2.25rem) / 1.05 var(--condensed);
 }
 .win-body .key {
   background: #1b1c1f;
@@ -525,61 +816,53 @@ nav a:hover {
   background: #33353a;
 }
 
-/* One row per display; pick one to put it on the big screen. */
+/* The three displays, each with its own state. Pick one for the big screen. */
 .departures {
-  --tile: clamp(5rem, 12cqi, 7.5rem);
-  /* What is left of the second column after the tile, over fifteen flaps. */
-  --cw: min(1.4rem, calc(((100cqi - 1.75rem) / 2.36 - var(--tile) - 2.1rem - 42px) / 15));
   display: grid;
-  gap: 0.35rem;
-  align-content: space-between;
+  gap: 0.25rem;
   margin: 0;
-  padding: 0;
+  padding: 0.6rem;
   list-style: none;
 }
 .dep {
   display: grid;
-  grid-template-columns: var(--tile) minmax(0, 1fr);
-  gap: 0.9rem;
+  grid-template-columns: clamp(5.5rem, 9vw, 7.5rem) minmax(0, 1fr);
+  gap: 1rem;
   align-items: center;
-  padding: 0.5rem;
-  border: 1px solid transparent;
-  border-radius: 4px;
+  padding: 0.6rem;
+  border-radius: 10px;
   cursor: pointer;
   transition: background-color 0.15s;
 }
 .dep:hover {
-  background: var(--flap-low);
+  background: rgba(255, 255, 255, 0.04);
 }
 .dep:has(.tile[aria-pressed="true"]) {
-  border-color: var(--steel-edge);
-  background: #141416;
+  background: rgba(255, 255, 255, 0.07);
 }
-.dep-info {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.35rem;
+.dep-info p {
+  margin: 0;
 }
 .dep-line {
   display: flex;
   justify-content: space-between;
-  margin: 0;
-  color: var(--text-2);
-  font: 600 0.875rem/1 var(--condensed);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  color: var(--mist);
+  font-size: 0.875rem;
+}
+.dep-title {
+  margin: 0.1rem 0 0.25rem !important;
+  font: 700 1.3rem/1.15 var(--condensed);
 }
 .dep-status {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 .dep-frames {
   margin-left: auto;
-  color: var(--text-2);
+  color: var(--mist);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
   white-space: nowrap;
 }
 .dep-frames b {
@@ -593,16 +876,21 @@ nav a:hover {
   padding: 0;
   overflow: hidden;
   border: 3px solid #000;
-  border-radius: 2px;
+  border-radius: 5px;
   outline: 1px solid #2c2c31;
   background: #000;
   cursor: pointer;
 }
+.tile canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .tile[aria-pressed="true"] {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--lamp);
 }
 .tile:focus-visible {
-  outline: 3px solid var(--letter);
+  outline: 3px solid var(--paper);
 }
 /* The same window, small, on the display's own tile. */
 .cover {
@@ -643,205 +931,96 @@ nav a:hover {
   background: #6c7076;
 }
 
-.board-note {
-  margin: 0.9rem 0 0;
-  color: var(--text-2);
-  font-size: 0.9375rem;
+.reasons {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
 }
-.board-note span {
-  white-space: nowrap;
-}
-
-/* ---- Sections ------------------------------------------------------------ */
-
-.band {
-  padding: clamp(4rem, 9vw, 7rem) var(--pad) 0;
-}
-.lede {
-  max-width: 42rem;
-  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
-}
-h2 {
-  margin: 0 0 0.75rem;
-  font: 700 clamp(2.25rem, 5vw, 3.75rem) / 0.98 var(--condensed);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.lede p {
-  margin: 0;
-  color: var(--text-2);
-  font-size: 1.1875rem;
-  line-height: 1.45;
-}
-
-/* Screens hang from a rail, like monitors over a concourse. */
-.rail {
+.reasons ul {
   display: grid;
-  grid-template-columns: 7fr 4.8fr 2.25fr;
-  align-items: start;
-  gap: clamp(1rem, 3vw, 2.5rem);
-  margin-bottom: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 6px solid #17181b;
-}
-.hung {
-  position: relative;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0;
   margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
 }
-.rail .hung::before,
-.rail .hung::after {
+.reasons li {
+  padding: 1rem 1.25rem 1rem 0;
+  border-bottom: 1px solid var(--line);
+  font: 700 1.3rem/1.2 var(--condensed);
+}
+
+/* ---- Resources: the split-flap readings live here -------------------------------- */
+
+.flap {
+  display: block;
+}
+.cells {
+  display: flex;
+  gap: var(--gap, 3px);
+}
+.c {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.5);
+  overflow: hidden;
+  border-radius: max(2px, calc(var(--cw) * 0.07));
+  background: linear-gradient(var(--flap) 0 49%, var(--hinge) 49% 51.5%, var(--flap-low) 51.5%);
+  color: var(--letter);
+  font: 700 calc(var(--cw) * 1.28) / 1 var(--condensed);
+}
+.g {
+  /* Capitals sit a little high in their box; nudge them onto the hinge. */
+  transform: translateY(-0.03em);
+}
+/* The falling flap: the top half darkens and folds away, showing the next letter. */
+.c::after {
   content: "";
   position: absolute;
-  top: -1.5rem;
-  width: 4px;
-  height: 1.5rem;
-  background: #17181b;
+  inset: 0 0 50% 0;
+  background: linear-gradient(#34343a, #1b1b1f);
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
 }
-.rail .hung::before {
-  left: 18%;
+.c.fa::after {
+  animation: flap-a 50ms linear;
 }
-.rail .hung::after {
-  right: 18%;
+.c.fb::after {
+  animation: flap-b 50ms linear;
 }
-.monitor {
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border: clamp(5px, 0.7vw, 9px) solid #050506;
-  border-radius: 4px;
-  background: #000;
-  box-shadow: 0 1.5rem 2.5rem -1.25rem rgba(0, 0, 0, 0.75);
+.c.home::after {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
 }
-.wide .monitor {
-  aspect-ratio: 21.5 / 9;
+@keyframes flap-a {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
 }
-.tall .monitor {
-  aspect-ratio: 9 / 16;
-}
-.hung figcaption {
-  margin-top: 0.75rem;
-  color: var(--text-2);
-  font: 600 0.9375rem/1.2 var(--condensed);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+@keyframes flap-b {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
 }
 
-.listing {
-  --cw: min(1.5rem, calc((100cqi - 4.5rem - 117px) / 42));
-  display: grid;
-  gap: 0.45rem;
+/* Under the pointer, or in the path of a wave, a flap warms up and cools down. */
+.c.lit-a {
+  animation: lit-a 0.7s ease-out var(--after, 0ms);
 }
-.list-head,
-.list-row {
-  display: grid;
-  grid-template-columns:
-    calc(var(--cw) * 2 + 3px)
-    calc(var(--cw) * 9 + 24px)
-    calc(var(--cw) * 15 + 42px)
-    calc(var(--cw) * 16 + 45px);
-  column-gap: 1.5rem;
-  align-items: center;
+.c.lit-b {
+  animation: lit-b 0.7s ease-out var(--after, 0ms);
 }
-.listing.two {
-  --cw: min(1.5rem, calc((100cqi - 3rem - 78px) / 29));
+@keyframes lit-a {
+  from { color: var(--lamp); }
 }
-.listing.two .list-row {
-  grid-template-columns: calc(var(--cw) * 7 + 18px) calc(var(--cw) * 15 + 42px) calc(var(--cw) * 7 + 18px);
+@keyframes lit-b {
+  from { color: var(--lamp); }
 }
 
-/* Preview first. */
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(1.5rem, 4vw, 4rem);
-  align-items: start;
-}
-.split .lede {
-  margin-bottom: 0;
-}
-.library {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  margin-top: 1.75rem;
-}
-.library button {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 2px;
-  background: #000;
-  cursor: pointer;
-}
-.library canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.3s var(--ease);
-}
-.library button:hover canvas {
-  transform: scale(1.06);
-}
-.library button[aria-pressed="true"] {
-  outline: 3px solid var(--amber);
-  outline-offset: -3px;
-}
-.library button:focus-visible {
-  outline: 3px solid var(--letter);
-  outline-offset: -3px;
-}
-.apply-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin-top: 1.25rem;
-}
-.hint {
-  color: var(--text-2);
-  font-size: 0.9375rem;
-}
-.pair {
-  display: grid;
-  grid-template-columns: 4fr 7fr;
-  align-items: end;
-  gap: clamp(0.75rem, 2vw, 1.5rem);
-  margin-bottom: 1.25rem;
-}
 
-/* Reasons table. */
-.reasons {
-  --cw: min(1.5rem, calc((100cqi - 3rem - 99px) / 36));
-  border-collapse: separate;
-  border-spacing: 0 0.45rem;
-  margin: -0.45rem 0;
-}
-.reasons th,
-.reasons td {
-  padding: 0 1.5rem 0 0;
-  font-weight: inherit;
-  text-align: left;
-}
-.reasons th:last-child,
-.reasons td:last-child {
-  padding-right: 0;
-}
-.reasons .flap {
-  display: table-cell;
-}
-.foot-note {
-  max-width: 46rem;
-  margin: 1rem 0 0;
-  color: var(--text-2);
-  font-size: 0.9375rem;
-}
-
-/* Resources: pick a state, read the meters. */
 .usage {
   display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
   gap: clamp(1.25rem, 3vw, 2.5rem);
 }
 .usage-systems {
@@ -860,8 +1039,11 @@ h2 {
   align-content: start;
 }
 .usage-keys .key {
-  text-align: left;
   justify-content: flex-start;
+}
+.meter {
+  container-type: inline-size;
+  padding: clamp(1rem, 2.5vw, 2rem);
 }
 .readings {
   --cw: min(3.1rem, calc((100cqi - 3rem - 45px) / 18));
@@ -873,16 +1055,12 @@ h2 {
 }
 .readings dt {
   margin-bottom: 0.6rem;
-  font: 700 1.25rem/1.2 var(--condensed);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 700 1.35rem/1.2 var(--condensed);
 }
 .readings dt span {
   display: block;
-  color: var(--text-2);
+  color: var(--mist);
   font: 400 0.9375rem/1.3 var(--body);
-  letter-spacing: 0;
-  text-transform: none;
 }
 .readings dd {
   margin: 0;
@@ -899,15 +1077,15 @@ h2 {
 .tiles i {
   aspect-ratio: 1;
   border-radius: 1px;
-  background: var(--flap);
+  background: rgba(255, 255, 255, 0.07);
   transition: background-color 0.2s;
 }
 .tiles i.on {
-  background: var(--amber);
+  background: var(--lamp);
 }
 .tiles-note {
   margin: 0.8rem 0 0;
-  color: var(--text-2);
+  color: var(--mist);
   font-size: 0.9375rem;
 }
 .usage-note {
@@ -927,10 +1105,10 @@ h2 {
   gap: 0.7rem;
   align-content: start;
   padding: clamp(0.75rem, 1.6vw, 1.25rem);
-  border: 1px solid var(--steel-edge);
-  border-radius: 5px;
-  background: var(--panel);
-  color: var(--letter);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  background: #121318 url("../media/felt.webp") center / cover;
+  color: var(--paper);
   font: 400 1rem/1.35 var(--body);
   text-align: left;
   cursor: pointer;
@@ -938,12 +1116,10 @@ h2 {
 }
 .versus:hover,
 .versus[aria-pressed="true"] {
-  border-color: var(--amber);
+  border-color: rgba(242, 181, 107, 0.6);
 }
 .versus-title {
-  font: 700 1.5rem/1.1 var(--condensed);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 700 1.6rem/1.1 var(--condensed);
 }
 .versus-screen {
   position: relative;
@@ -951,7 +1127,7 @@ h2 {
   aspect-ratio: 16 / 9;
   border: 5px solid #000;
   border-radius: 3px;
-  outline: 1px solid var(--steel-edge);
+  outline: 1px solid #2a2c31;
 }
 .versus-screen canvas {
   display: block;
@@ -970,7 +1146,7 @@ h2 {
 }
 .versus-swap {
   display: grid;
-  color: var(--text-2);
+  color: var(--mist);
 }
 .versus-swap > span {
   grid-area: 1 / 1;
@@ -1009,7 +1185,7 @@ h2 {
   transform: scale(0.85);
 }
 .versus-unit {
-  color: var(--text-2);
+  color: var(--mist);
 }
 .versus-reading {
   --cw: min(3rem, calc((100cqi - 7.5rem) / 5));
@@ -1017,161 +1193,47 @@ h2 {
   align-items: flex-end;
   gap: 0.7rem;
 }
-
-/* Mac and Windows, side by side. */
-.duel {
-  --mac: #c98500;
-  --windows: #3987e5;
-  margin-top: clamp(0.75rem, 2vw, 1.5rem);
-}
-.versus-row[hidden],
-.duel[hidden] {
-  display: none;
-}
-.duel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-}
-.duel-head h3 {
-  margin: 0;
-  font: 700 1.5rem/1.1 var(--condensed);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.duel-metrics {
-  display: flex;
-  gap: 0.5rem;
-}
-.duel-board {
-  --cw: min(2.2rem, calc((100cqi - 3rem - 60px) / 23));
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1.5rem;
-  margin: 1.25rem 0 1rem;
-}
-.duel-side b {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
-  font: 600 1.0625rem/1 var(--condensed);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.duel-side b::before {
-  content: "";
-  width: 0.8rem;
-  height: 0.8rem;
-  border-radius: 2px;
-  background: var(--mac);
-}
-.duel-side[data-side="windows"] b::before {
-  background: var(--windows);
-}
-.duel-row {
-  display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  padding: 0.5rem 0.6rem;
-  border: 0;
-  border-left: 3px solid transparent;
-  background: none;
-  color: var(--letter);
-  font: 400 1rem/1.2 var(--body);
-  text-align: left;
-  cursor: pointer;
-  transition: opacity 0.15s, background-color 0.15s;
-}
-.duel-rows:hover .duel-row:not(:hover) {
-  opacity: 0.45;
-}
-.duel-row:hover {
-  background: var(--flap-low);
-}
-.duel-row[aria-pressed="true"] {
-  border-left-color: var(--letter);
-}
-.duel-name {
-  font: 600 1.125rem/1.2 var(--condensed);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.duel-bars {
-  display: grid;
-  gap: 2px;
-}
-.duel-bars > span {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.duel-bars i {
-  flex: none;
-  width: max(2px, calc((100% - 4.5rem) * var(--part, 0)));
-  height: 0.8rem;
-  border-radius: 0 4px 4px 0;
-  background: var(--mac);
-  transition: width 0.6s var(--ease);
-}
-.duel-bars [data-side="windows"] i {
-  background: var(--windows);
-}
-.duel-value {
-  color: var(--text-2);
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-.duel-note {
-  margin: 1rem 0 0;
-  color: var(--text-2);
-  font-size: 0.9375rem;
-}
 .figures {
-  margin-top: clamp(0.75rem, 2vw, 1.5rem);
-  border: 1px solid var(--steel-edge);
-  border-radius: 5px;
-  background: var(--panel);
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .figures summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem clamp(0.75rem, 1.6vw, 1.25rem);
-  font: 600 1.125rem/1.2 var(--condensed);
-  letter-spacing: 0.06em;
+  padding: 1.1rem 0;
+  font: 700 1.3rem/1.2 var(--condensed);
   list-style: none;
-  text-transform: uppercase;
   cursor: pointer;
 }
 .figures summary::-webkit-details-marker {
   display: none;
 }
 .figures summary::after {
-  content: "+";
-  color: var(--amber);
-  font-size: 1.5rem;
-  line-height: 1;
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border: solid var(--lamp);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  translate: 0 -25%;
+  transition: rotate 0.25s var(--ease);
 }
 .figures[open] summary::after {
-  content: "\2212";
+  rotate: 225deg;
+  translate: 0 25%;
 }
 .figures summary:hover {
-  background: var(--flap-low);
+  color: var(--lamp-hi);
 }
 .figures-body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem clamp(1.5rem, 4vw, 4rem);
   align-items: start;
-  padding: 0 clamp(0.75rem, 1.6vw, 1.25rem) 1.5rem;
+  padding-bottom: 1.75rem;
 }
 .figures .services {
   grid-column: 1 / -1;
@@ -1180,12 +1242,11 @@ h2 {
 }
 .figures caption {
   padding: 0.75rem 0 0.25rem;
-  color: var(--text-2);
+  color: var(--mist);
   text-align: left;
 }
 .figures table {
   width: 100%;
-  max-width: 46rem;
   margin-top: 0.5rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
@@ -1193,7 +1254,7 @@ h2 {
 .figures th,
 .figures td {
   padding: 0.55rem 0.5rem 0.55rem 0;
-  border-bottom: 1px solid var(--steel-edge);
+  border-bottom: 1px solid var(--line);
   font-weight: 400;
   text-align: right;
 }
@@ -1201,40 +1262,36 @@ h2 {
   text-align: left;
 }
 .figures thead th {
-  color: var(--text-2);
+  color: var(--mist);
 }
 
-/* Studio's Adjust controls, working on one demo screen. */
+/* ---- Studio ---------------------------------------------------------------------- */
+
 .tuner {
   display: grid;
-  gap: 1rem;
-  margin-top: 1.75rem;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  margin-top: 2rem;
 }
 .tuner label {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  font: 600 1.0625rem/1.2 var(--condensed);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
+  cursor: pointer;
 }
 .tuner output {
-  color: var(--amber);
+  color: var(--lamp-hi);
   font-variant-numeric: tabular-nums;
-  text-transform: none;
 }
 .tuner input {
   grid-column: 1 / -1;
   width: 100%;
-  height: 1.75rem;
-  margin: 0;
-  accent-color: var(--amber);
+  height: 2.75rem;
+  margin: -0.4rem 0 0.35rem;
+  accent-color: var(--lamp);
   cursor: pointer;
 }
 .tuner .key {
+  grid-column: 1 / -1;
   justify-self: start;
-}
-.monitor.tuned {
-  position: relative;
 }
 .tuned i {
   position: absolute;
@@ -1242,115 +1299,122 @@ h2 {
   opacity: 0;
   pointer-events: none;
 }
-#studio .services {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-  column-gap: clamp(1.5rem, 4vw, 4rem);
-  margin-top: clamp(2rem, 4vw, 3rem);
-}
-
-/* What Studio tunes: a timetable of services. */
 .services {
   display: grid;
   margin: 0;
-  border-top: 1px solid var(--steel-edge);
+  border-top: 1px solid var(--line);
+}
+#studio .services {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  margin-top: clamp(3rem, 6vw, 4.5rem);
 }
 .services div {
   display: grid;
-  grid-template-columns: 8.5rem 1fr;
+  grid-template-columns: 8rem 1fr;
   gap: 1rem;
-  padding: 0.85rem 0;
-  border-bottom: 1px solid var(--steel-edge);
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--line);
 }
 .services dt {
-  font: 700 1.25rem/1.2 var(--condensed);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 700 1.3rem/1.2 var(--condensed);
 }
 .services dd {
   margin: 0;
-  color: var(--text-2);
+  color: var(--mist);
 }
 
-.foot-note.renamed {
-  margin: 0 0 1.5rem;
-}
+/* ---- Get it: on the walnut, under the lamp --------------------------------------- */
 
-/* The two gates. */
-.gates {
+.get {
+  position: relative;
+  margin-top: clamp(6rem, 12vw, 10rem);
+  padding: clamp(5rem, 10vw, 8rem) var(--pad) clamp(3rem, 6vw, 5rem);
+  background: linear-gradient(var(--night), rgba(8, 9, 12, 0.35) 22%, rgba(8, 9, 12, 0.2) 70%, var(--night)),
+    url("../media/walnut-top.webp") center / cover;
+}
+.get-top {
+  max-width: 46rem;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+.get-top p {
+  margin: 0;
+  color: #e2ded7;
+  font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+}
+.get h2 {
+  font-size: clamp(3rem, 7vw, 5.75rem);
+}
+.platforms {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(1.25rem, 3vw, 2.5rem);
+  gap: clamp(1rem, 3vw, 2rem);
   align-items: start;
 }
-.gate {
-  min-width: 0;
+.platform {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
 }
-.gate .board {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+.platform h3 {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
 }
-.gate .board p {
-  --cw: min(2.6rem, calc((100cqi - 1.5rem - 51px) / 19));
+.need,
+.size {
   margin: 0;
+  color: var(--mist);
 }
-.gate > p {
-  max-width: 34rem;
-  margin: 1.1rem 0;
-  color: var(--text-2);
+.need {
+  margin-bottom: 1.25rem;
 }
-h3 {
-  margin: 1.75rem 0 0.5rem;
-  font: 700 1.25rem/1.2 var(--condensed);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.size {
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
 }
-.gate ol {
-  max-width: 34rem;
+.platform ol {
   margin: 0;
   padding-left: 1.25rem;
 }
-.gate li {
-  margin-bottom: 0.35rem;
+.platform li {
+  margin-bottom: 0.4rem;
 }
-.gate li::marker {
-  color: var(--amber);
+.platform li::marker {
+  color: var(--lamp);
   font-weight: 600;
 }
-.gate > .tested {
+.tested {
+  margin: 1.25rem 0 0;
+  color: var(--mist);
   font-size: 0.9375rem;
 }
+.get .foot-note {
+  margin-top: 2rem;
+  color: #c9c6c0;
+}
 
-/* ---- Narrower boards: columns drop out, the rest keep their place --------- */
+/* ---- Narrower ------------------------------------------------------------------- */
 
-@media (max-width: 1100px) {
-  .listing:not(.two) {
-    --cw: min(1.5rem, calc((100cqi - 3rem - 69px) / 26));
-  }
-  .listing:not(.two) .list-head,
-  .listing:not(.two) .list-row {
-    grid-template-columns: calc(var(--cw) * 2 + 3px) calc(var(--cw) * 9 + 24px) calc(var(--cw) * 15 + 42px);
-  }
-  .col-fit {
-    display: none;
+@media (min-width: 1001px) {
+  /* The pause demo's desk runs on under the list of displays. */
+  .concourse .desk-scene::before {
+    margin-right: calc(-60% - var(--pad));
   }
 }
 
-@media (max-width: 860px) {
-  .concourse {
+@media (max-width: 1000px) {
+  .concourse,
+  .split,
+  .platforms {
     grid-template-columns: minmax(0, 1fr);
   }
-  .departures {
-    --tile: clamp(5rem, 22cqi, 9rem);
-    --cw: min(1.5rem, calc((100cqi - var(--tile) - 2.1rem - 42px) / 15));
+  .split .desk-scene::before {
+    margin-left: calc(var(--pad) * -1);
+    mask-image: none;
   }
-  .split,
-  .gates {
-    grid-template-columns: 1fr;
+  nav {
+    display: none;
   }
-  .pitch {
-    flex-direction: column;
-    align-items: flex-start;
+  /* The result comes first, then the controls that change it. */
+  #studio .split > .desk-scene {
+    order: -1;
   }
 }
 
@@ -1358,18 +1422,82 @@ h3 {
   body {
     font-size: 1rem;
   }
-  .plate nav a:not([href^="http"]):not([href="#get"]) {
-    display: none;
+  .hero-poster img,
+  .hero-film {
+    object-position: 58% 30%;
   }
-  .headline {
-    --cols: 10;
+  /* On a phone the film takes the top of the screen and the words sit beneath it. */
+  .hero {
+    min-height: 0;
+    padding-top: 44svh;
   }
-  .actions {
-    flex-wrap: wrap;
-    width: 100%;
+  .hero-poster img,
+  .hero-film {
+    bottom: auto;
+    height: 52svh;
+    object-position: 62% 55%;
+  }
+  .hero::after {
+    background: linear-gradient(to bottom, rgba(8, 9, 12, 0.55), rgba(8, 9, 12, 0) 14svh, rgba(8, 9, 12, 0) 30svh, var(--night) 52svh);
   }
   .actions .key {
     flex: 1 1 auto;
+  }
+  .on-phone {
+    display: block;
+    margin: 0.75rem 0 0;
+    color: var(--paper);
+    font-size: 0.9375rem;
+  }
+  /* Fingers need room: every control is at least 44px tall. */
+  .key.small,
+  .key {
+    min-height: 2.75rem;
+  }
+  .film-toggle {
+    min-height: 2.75rem;
+  }
+  .foot a {
+    display: inline-block;
+    padding-block: 0.7rem;
+  }
+  /* On a phone the four go two and two, each pair on its own stretch of desk. */
+  .desk-scene.quad {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto;
+  }
+  .desk-scene.quad .screen:nth-of-type(1) {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+  .desk-scene.quad .screen:nth-of-type(2) {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+  .desk-scene.quad .screen:nth-of-type(3) {
+    grid-row: 3 / span 2;
+    grid-column: 1;
+  }
+  .desk-scene.quad .screen:nth-of-type(4) {
+    grid-row: 3 / span 2;
+    grid-column: 2;
+  }
+  .quad .screen .monitor {
+    transform: none !important;
+  }
+  .desk-scene.quad::after {
+    content: "";
+    grid-row: 3;
+    grid-column: 1 / -1;
+    align-self: end;
+    z-index: -1;
+    height: var(--edge);
+    margin: 0 calc(var(--pad) * -1) calc(var(--edge) * -0.5);
+    background: url("../media/desk-edge.webp") 50% 100% / cover no-repeat;
+    filter: brightness(0.7) saturate(0.85);
+  }
+  .desk-scene.pair {
+    grid-template-columns: 1fr 1.4fr;
   }
   .desk {
     aspect-ratio: 4 / 3;
@@ -1391,51 +1519,6 @@ h3 {
     font-size: 0.9375rem;
     line-height: 1.3;
   }
-  .board-note span {
-    white-space: normal;
-  }
-  .rail {
-    grid-template-columns: 1fr 1fr;
-  }
-  .rail .wide {
-    grid-column: 1 / -1;
-  }
-  .rail .tall {
-    width: 62%;
-  }
-  .listing:not(.two) {
-    --cw: calc((100cqi - 1rem - 45px) / 17);
-  }
-  .listing:not(.two) .list-head,
-  .listing:not(.two) .list-row {
-    grid-template-columns: calc(var(--cw) * 2 + 3px) calc(var(--cw) * 15 + 42px);
-    column-gap: 1rem;
-  }
-  .col-size {
-    display: none;
-  }
-  .listing.two {
-    --cw: calc((100cqi - 42px) / 15);
-  }
-  .listing.two .list-row {
-    grid-template-columns: 1fr;
-    row-gap: 3px;
-    margin-bottom: 0.5rem;
-  }
-  /* The reasons read as words on a phone; the platform columns stay as flaps. */
-  .reasons {
-    --cw: min(1.1rem, calc((100cqi - 9.5rem - 36px) / 14));
-    width: 100%;
-  }
-  .reasons th,
-  .reasons td {
-    padding-right: 0.6rem;
-  }
-  .reasons tbody th {
-    font: 600 1rem/1.2 var(--condensed);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
   .usage {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1450,18 +1533,6 @@ h3 {
   .figures-body,
   .figures .services {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .duel-board {
-    --cw: min(1.9rem, calc((100cqi - 1rem - 30px) / 12));
-    flex-wrap: wrap;
-    gap: 0.9rem 1rem;
-  }
-  .duel-board > .flap {
-    flex-basis: 100%;
-  }
-  .duel-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.4rem;
   }
   .readings {
     --cw: min(2rem, calc((100cqi - 8.5rem - 15px) / 6));
@@ -1488,6 +1559,7 @@ h3 {
   .c::after {
     animation: none !important;
   }
+  .hero-film,
   .cover,
   .win,
   .tiles i,
@@ -1495,9 +1567,144 @@ h3 {
   .versus .then,
   .versus-swap > span,
   .versus-window,
-  .duel-bars i,
   .library canvas,
+  .figures summary::after,
   .key {
     transition: none;
   }
+}
+
+/* ---- Not found ------------------------------------------------------------------- */
+
+.lost-main {
+  min-height: 70vh;
+}
+.lost-main h1 {
+  margin: 0 0 1rem;
+  font: 700 clamp(3rem, 8vw, 6rem) / 0.9 var(--condensed);
+}
+.lost-main p {
+  margin: 0 0 2rem;
+  color: var(--mist);
+  font-size: 1.25rem;
+}
+
+/* Long lines wrap without leaving a single word behind. */
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
+}
+.foot-note {
+  max-width: 60ch;
+}
+
+/* The full figures open and close smoothly where the browser can size to content. */
+@supports (interpolate-size: allow-keywords) {
+  .figures {
+    interpolate-size: allow-keywords;
+  }
+  .figures::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.4s var(--ease), content-visibility 0.4s allow-discrete;
+  }
+  .figures[open]::details-content {
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate.top,
+  .figures::details-content {
+    transition: none;
+  }
+}
+
+/* ---- About ----------------------------------------------------------------------- */
+
+.about-split {
+  align-items: start;
+}
+.about .lede p + p {
+  margin-top: 1.1rem;
+}
+.privacy {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+.privacy h3 {
+  margin: 0 0 1.25rem;
+  font: 700 clamp(1.6rem, 2.4vw, 2rem) / 1.1 var(--condensed);
+}
+.privacy .services div {
+  grid-template-columns: 8rem 1fr;
+}
+.privacy .services div:last-child {
+  border-bottom: 0;
+}
+
+/* ---- Sections arriving ------------------------------------------------------------ */
+/* As a section scrolls in, its content wakes like a display coming on: it brightens and
+   settles into place. Tied to scrolling, so it never runs ahead of the reader, and only
+   where the browser can do it; everywhere else the page is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-still]) :is(
+    .band > .lede,
+    .band > .split,
+    .band > .desk-scene,
+    .band > .concourse,
+    .band > .reasons,
+    .band > .usage-systems,
+    .band > .usage,
+    .band > .versus-row,
+    .band > .app-clip,
+    .band > .still,
+    .band > dl.services,
+    .get-top,
+    .platforms) {
+      animation: wake linear both;
+      animation-timeline: view();
+      /* Done once its top is a third of the way up the screen, however tall it is. */
+      animation-range: entry 0 entry 34vh;
+    }
+    :root:not([data-still]) .band::before {
+      animation: thread linear both;
+      animation-timeline: view();
+      animation-range: entry 0 entry 30vh;
+    }
+  }
+}
+@keyframes wake {
+  from {
+    opacity: 0.12;
+    translate: 0 2.5rem;
+    filter: brightness(0.5);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: none;
+  }
+}
+@keyframes thread {
+  from {
+    scale: 0 1;
+    opacity: 0;
+  }
+  to {
+    scale: 1 1;
+    opacity: 1;
+  }
+}
+@media (max-width: 700px) {
+  .privacy .services div {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}
+.about .lede .signed {
+  margin-top: 1.75rem;
+  font: 700 1.35rem / 1.2 var(--condensed);
+  color: var(--lamp, #f2b56b);
 }

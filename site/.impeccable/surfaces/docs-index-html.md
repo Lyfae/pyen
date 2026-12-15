@@ -11,19 +11,17 @@ Mode: Persuade. Audience: desk enthusiasts with one or more monitors, on Mac or 
 
 ## Direction contract
 
-THESIS: The page is a station departure board for your screens: one row per display, saying what is showing and whether it is running. It refuses the dark product-shot hero with feature cards.
+Revised December 2026 at the owner's request: the all-board page read as clever but not enticing, and did not feel like a professional launch. The owner chose "Your desk, at night" from three directions.
 
-OWN-WORLD: Dark brushed steel concourse frame; matte black split-flap panels; white condensed capitals in fixed cells with a hinge line; amber for paused or staged rows and for the primary key; dim red for unavailable; small green, amber and grey row lamps. Controls are flat keys set into the steel. Live wallpaper screens are black-bezelled monitors.
+THESIS: Show the desire first. A cinematic, rendered night desk (walnut, aluminium, felt, four monitors in a tight arc, three landscape and one portrait, each playing its own wallpaper) fills the first screen; the visitor sees their own desk, better. Pinned by the owner in December 2026: the split-flap boards are gone as page structure. The flap survives in two places only, Pyen's mark (its top leaf falls into place on arrival) and the live CPU, memory and GPU readings, where numbers flipping carry real information.
 
-STORY: The visitor reads "Live wallpapers on every display", sees a live desktop and three display rows, opens a window on it, maximizes it and watches that display flip to PAUSED while the others play on, and understands: one wallpaper per display, stopped when unseen, nothing applied until they say. They download for Mac or Windows and follow the first-launch steps.
+WORLD: A dark room lit by its screens and one lamp. Ground ink #08090c; text paper #f1ede6, secondary mist #aeb0b8; lamp #f2b56b for the primary action, focus and selection; aurora #7fdccf for "playing", lamp for "paused". Materials carry the page: every demo screen stands on the rendered walnut desk edge (`media/desk-edge.webp`) on a brushed-aluminium stand, panels are cut from the rendered felt (`media/felt.webp`), and the downloads sit on the lamp-lit walnut top (`media/walnut-top.webp`). Barlow Condensed 700 in sentence case for display, Barlow for text, pill keys. No all-caps labels, no eyebrows, no coloured glows.
 
-FIRST VIEWPORT: Nav plate on steel. One black board: the headline in two rows of large flaps across the full width; under it one line of copy with both actions at the right; then a large live desktop at the left with an "Open a window" key, and at the right one row per display: live tile, title and status in flaps, a lamp and a count of frames drawn. Picking a row puts that display on the desktop.
+FIRST VIEWPORT: The rendered film, full bleed, with the headline, one line of copy, both downloads and a pause control in its dark lower band. A still poster paints first; the film fades in after load, not under reduced motion, and pauses off screen.
 
-Signature interaction and motion: the flap cascade. Columns never move, only flaps. States restyle a row without breaking the grid. Only a maximized window pauses a display's canvas and flips its row (an open window does not), as in the app; staging then applying flips STAGED to ON VIEW. Reduced motion collapses a cascade to one update.
+STORY: Desire (hero film) -> every screen its own (rain close-up, then four screens in an arc on the desk) -> nothing changes until you apply -> try the pause yourself (the desktop demo) -> what it costs (measured tiles) -> Studio (Studio close-up, then the tuner) -> Put Pyen on your desk (downloads and first-launch steps, on walnut).
 
-FORM: split-flap concourse board, a dealt challenger chosen by the owner over the assigned direction; seed:e33783da7bcd3d7f.
-
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+ASSETS: `design/3d/desk.py` builds and renders the scene in Blender 5 (hero loop, studio and rain stills); `design/3d/textures.py` renders the walnut and felt surfaces from the same materials (`design/3d/materials.py`); `design/3d/encode.sh` makes `docs/media`. The screens play the promo project's demo clips and a real Studio screenshot, so nothing shown is invented. The page says the desk is rendered.
 
 ## Each release
 
@@ -37,3 +35,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 ## Unresolved
 
 - Hosting is Vercel, serving `docs/` through `vercel.json`. The site is live at https://pyen.app; pushing `master` deploys it.
+
+## Real app footage (Dec 14)
+- `docs/media/studio-apply.*` and `studio-adjust.*`: recorded from the real Pyen Studio (Windows debug build, throwaway profile, pausing behind windows turned off so no other program's name shows). Frames come from Studio's own WebView, never the screen; the pointer is drawn in and the caption says so.
+- `design/3d/studio-live.png`: a 16:9 capture of the real Studio, used on the left monitor of the Studio close-up.
+- Shown as `.app-clip` windows under the apply demo and in Studio; same playback rules as the hero film (poster first, plays only on screen, own pause, still under reduced motion).
+
