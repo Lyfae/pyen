@@ -22,8 +22,8 @@
 <link rel="preload" href="fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="media/desk-poster.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="css/site.css?v=13">
-<script type="module" src="js/site.js?v=13"></script>
+<link rel="stylesheet" href="css/site.css?v=16">
+<script type="module" src="js/site.js?v=16"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -33,14 +33,16 @@
     <span class="mark" aria-hidden="true"><img src="assets/icon-96.png" width="36" height="36" alt=""><img class="mark-flap" src="assets/icon-96.png" width="36" height="36" alt=""></span>
     <span>Pyen</span>
   </a>
-  <nav aria-label="Sections">
-    <a href="#screens">Screens</a>
-    <a href="#pauses">Pauses</a>
-    <a href="#resources">Performance</a>
-    <a href="#studio">Studio</a>
-    <a href="#about">About</a>
-    <a href="#feedback">Feedback</a>
+  <button type="button" class="key small menu-key" aria-expanded="false" aria-controls="sections">Menu</button>
+  <nav id="sections" aria-label="Sections">
+    <a href="#screens" data-work="aurora">Screens</a>
+    <a href="#pauses" data-work="dusk">Pauses</a>
+    <a href="#resources" data-work="slides">Performance</a>
+    <a href="#studio" data-work="tide">Studio</a>
+    <a href="#about" data-work="rain">About</a>
+    <a href="#feedback" data-work="dunes">Feedback</a>
     <a href="https://github.com/Lyfae/pyen">GitHub</a>
+    <span class="nav-line" aria-hidden="true"></span>
   </nav>
   <a class="key small primary" href="#get">Download</a>
 </header>
@@ -391,15 +393,10 @@
 </section>
 
 <section class="band feedback" id="feedback" aria-labelledby="feedback-h">
-  <div class="split feedback-split">
-    <div class="lede">
-      <h2 id="feedback-h">How is Pyen on your desk?</h2>
-      <p>Tell me what you love, what gets in your way and what you wish it did. I read every answer, and they help me decide what to work on next.</p>
-    </div>
-    <div class="feedback-go">
-      <a class="key primary" href="https://forms.gle/6AZLBQLnV1atbKr99" target="_blank" rel="noopener">Share your feedback</a>
-      <p>Three quick questions, about two minutes. Opens a Google Form in a new tab, with no sign-in needed.</p>
-    </div>
+  <div class="lede">
+    <h2 id="feedback-h">How is Pyen on your desk?</h2>
+    <p>Tell me what you love, what gets in your way and what you wish it did. I read every answer, and they help me decide what to work on next.</p>
+    <a class="key primary" href="https://forms.gle/6AZLBQLnV1atbKr99" target="_blank" rel="noopener">Share your feedback</a>
   </div>
 </section>
 </main>

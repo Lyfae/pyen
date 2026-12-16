@@ -1,5 +1,5 @@
-import { flapRow, playful } from './flap.js?v=13';
-import { WORKS, workById, play } from './works.js?v=13';
+import { flapRow, playful } from './flap.js?v=16';
+import { WORKS, workById, play } from './works.js?v=16';
 
 const narrow = window.matchMedia('(max-width: 700px)');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -85,6 +85,84 @@ for (const fig of document.querySelectorAll('.app-clip')) {
 // Past the hero, the header stays in reach on a strip of its own.
 const header = document.querySelector('.plate.top');
 new IntersectionObserver(([entry]) => header.classList.toggle('stuck', !entry.isIntersecting), { rootMargin: '-72px 0px 0px' }).observe(document.querySelector('.hero-copy'));
+
+// ---- The menu -----------------------------------------------------------------------
+
+// The section being read is lit in the menu, and a line slides along to it.
+const nav = document.getElementById('sections');
+const navLine = nav.querySelector('.nav-line');
+const places = [...document.querySelectorAll('main > section[id]')].map((section) => ({
+  start: section.firstElementChild,
+  link: header.querySelector(`:scope > .key[href="#${section.id}"], nav a[href="#${section.id}"]`),
+  top: section.id === 'top',
+}));
+let litLink = null;
+
+function placeLine() {
+  const lit = litLink && nav.contains(litLink);
+  navLine.classList.toggle('on', Boolean(lit));
+  if (lit) {
+    navLine.style.setProperty('--x', `${litLink.offsetLeft}px`);
+    navLine.style.setProperty('--w', litLink.offsetWidth);
+  }
+}
+function readPlace() {
+  const line = innerHeight * 0.45;
+  let now = null;
+  for (const place of places) {
+    if (place.start.getBoundingClientRect().top > line) break;
+    // A section with no link of its own belongs to the one before it.
+    if (place.link || place.top) now = place.link;
+  }
+  if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) now = places.at(-1).link;
+  if (now === litLink) return;
+  litLink?.removeAttribute('aria-current');
+  litLink = now;
+  litLink?.setAttribute('aria-current', 'true');
+  placeLine();
+}
+let placeQueued = false;
+function queuePlace() {
+  if (placeQueued) return;
+  placeQueued = true;
+  requestAnimationFrame(() => { placeQueued = false; readPlace(); });
+}
+addEventListener('scroll', queuePlace, { passive: true });
+addEventListener('resize', queuePlace);
+new ResizeObserver(placeLine).observe(nav);
+readPlace();
+
+// On phones and in narrow windows the same list opens from a button, as a stack of small
+// displays: each section has a wallpaper of its own. They are made the first time the menu
+// opens, and play only while it is open.
+const menuKey = header.querySelector('.menu-key');
+header.classList.add('has-menu');
+let menuScreens = null;
+function setMenu(open) {
+  if (open === header.classList.contains('open')) return;
+  if (open) {
+    menuScreens ??= [...nav.querySelectorAll('[data-work]')].map((link, index) => {
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      link.prepend(canvas);
+      link.style.setProperty('--order', index);
+      return play(canvas, workById(link.dataset.work), { maxPixels: 90_000, time: 14 + index * 9 });
+    });
+  }
+  for (const screen of menuScreens ?? []) screen.pause(!open);
+  header.classList.toggle('open', open);
+  menuKey.setAttribute('aria-expanded', String(open));
+}
+menuKey.addEventListener('click', () => setMenu(!header.classList.contains('open')));
+header.addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
+document.addEventListener('pointerdown', (event) => { if (!header.contains(event.target)) setMenu(false); });
+header.addEventListener('focusout', (event) => { if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false); });
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !header.classList.contains('open')) return;
+  setMenu(false);
+  menuKey.focus();
+});
+window.matchMedia('(max-width: 1000px)').addEventListener('change', () => setMenu(false));
 
 // ---- The mark: Pyen's split-flap P --------------------------------------------------
 
