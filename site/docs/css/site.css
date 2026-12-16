@@ -1708,3 +1708,18 @@ figcaption {
   font: 700 1.35rem / 1.2 var(--condensed);
   color: var(--lamp, #f2b56b);
 }
+
+/* ---- Feedback --------------------------------------------------------------------- */
+
+.feedback {
+  padding-bottom: clamp(5rem, 10vw, 8rem);
+}
+.feedback-split {
+  align-items: center;
+}
+.feedback-go p {
+  margin: 1rem 0 0;
+  max-width: 44ch;
+  font-size: 0.9375rem;
+  color: var(--mist);
+}

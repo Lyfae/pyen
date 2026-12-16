@@ -1,5 +1,5 @@
-import { flapRow, playful } from './flap.js?v=12';
-import { WORKS, workById, play } from './works.js?v=12';
+import { flapRow, playful } from './flap.js?v=13';
+import { WORKS, workById, play } from './works.js?v=13';
 
 const narrow = window.matchMedia('(max-width: 700px)');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
